@@ -38,6 +38,9 @@ python app_server.py          # http://localhost:8765
 | `REBAR_APP_PORT` | 앱 포트 | `8765` |
 | `RHINO_MCP_CLIENT` | Rhino 연결 스크립트 경로 | `Code/rhino_mcp/rhino_mcp_client.py` |
 | `RHINO_MCP_AUTH_TOKEN` | Rhino MCP 토큰 | (없음) |
+| `RHINO_EXE` | Rhino 실행 파일(Rhino가 다른 위치에 설치된 경우) | `data/pipeline_settings.json`의 `rhino_exe` (`C:\Program Files\Rhino 8\System\Rhino.exe`) |
+| `ICON_LIB` | 시공상세도 철근 모양 기호 도면 | `data/RebarDimDetail_2024.07.29.dxf` |
+| `REBAR_VERIFY_DIR` | (대호지교 옛 검산 도구 전용) 재료표 총중량 검산할 도면 폴더 | (없음 = 검산 건너뜀) |
 
 `.mcp.json.sample`을 `.mcp.json`으로 복사하고 `<...>`를 본인 경로로 바꾸면 Rhino MCP가 연결됩니다.
 
@@ -47,4 +50,5 @@ python app_server.py          # http://localhost:8765
 
 ## 알려진 한계
 - 새 교량은 실행은 끝까지 되지만 철근 모델 일치율이 낮습니다(중인천교 시험: 재료표 마크 46개 중 1개 일치). 사용법의 "새 교량에 적용할 때" 참고.
-- 대호지교 작업 때 쓰던 일부 옛 스크립트(`python/daehoji_*.py`, `build_model.py` 등)에 작성자 PC 경로가 남아 있습니다. 앱 실행 경로에서는 쓰지 않습니다.
+- 대호지교 작업 때 쓰던 일부 옛 스크립트(`python/daehoji_*.py`, `build_model.py`, `make_issue_images.py` 등)와 `rhino/01~14` 단계 스크립트에는 작성자 PC 경로·대호지교 마크가 남아 있습니다. 앱(모델 생성·시공상세도)은 이 파일들을 쓰지 않습니다.
+- 교량마다 다를 수 있는 판단값은 `data/*.json` 규칙 파일에 있습니다(예: `coping_fallback_rules.json`, `seat_rules.json`, `pile_rebar_rules.json`). 코드에는 교량 이름·마크 이름을 두지 않습니다.
