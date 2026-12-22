@@ -99,16 +99,17 @@ def build(struct_json, folder, in3dm, out3dm, chk_json):
     by_role = {}
     for m_, r_ in role.items():
         by_role.setdefault(r_, []).append(m_)
+    mo = (by_role.get("main_outer") or [None])[0]
+    mi = (by_role.get("main_inner") or [None])[0]
+    pair = (mo, mi) if mo and mi else ("P1", "P2")   # 단면 주철근 풍선 마크 = 재료표 역할의 바깥·안쪽 주철근
     ring = DR.read_section_rings(f18)
-    assign = DR.read_ring_assignment(f18)
+    assign = DR.read_ring_assignment(f18, pair)
     ties = DR.read_section_lines(f18)
     top_off = DR.read_top_offset(f18)
     bot_cov = DR.read_bottom_cover(f18)
-    ax = DR.read_axial_ends(f18)
+    ax = DR.read_axial_ends(f18, pair)
     tie_sp = DR.read_tie_spacing(f18)
     n_ax = ring["n"]
-    mo = (by_role.get("main_outer") or [None])[0]
-    mi = (by_role.get("main_inner") or [None])[0]
     hp = (by_role.get("hoop") or [None])[0]
     ho = (by_role.get("hoop_overlap") or [None])[0]
     lh = (by_role.get("lap_half") or [None])[0]

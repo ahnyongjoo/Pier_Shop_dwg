@@ -327,36 +327,41 @@ def read_bottom_cover(dxf18):
     return cand[0][1]
 
 
-def read_ring_assignment(dxf18):
-    """단면 풍선 P1·P2 의 지시선(레이어 CS-DIML)이 가리키는 링을 읽는다. 지시선 안쪽 끝의 반지름이 어느 링(안쪽/바깥) 점 반지름에 더 가까운지로 정한다.
-    반환 {'P1': 'outer'|'inner', 'P2': ..., 'r_P1': 반지름, 'r_P2': 반지름}."""
+def read_ring_assignment(dxf18, marks=("P1", "P2")):
+    """단면 주철근 풍선 두 개(marks, 재료표 역할에서 정한 바깥·안쪽 주철근 마크)의 지시선(레이어 CS-DIML)이 가리키는 링을 읽는다.
+    지시선 안쪽 끝의 반지름이 어느 링(안쪽/바깥) 점 반지름에 더 가까운지로 정한다. 단면 풍선 = 직경 칸에 간격('@ 140' 등)이 있는 풍선.
+    같은 마크 풍선이 여럿이면 단면 중심에 가까운 것부터 지시선이 링에 닿는 첫 풍선을 쓴다.
+    반환 {마크1: 'outer'|'inner', 마크2: ..., 'r_마크1': 반지름, 'r_마크2': 반지름}."""
+    marks = tuple(marks)
     sl = read_section_lines(dxf18)
     cx, cy = sl["center"]
     rings = read_section_rings(dxf18)
     doc = ezdxf.readfile(dxf18)
     msp = doc.modelspace()
-    bal = {}
+    cand = {}
     for e in msp:
         if e.dxftype() == "INSERT" and e.attribs:
             a = {x.dxf.tag: x.dxf.text for x in e.attribs}
-            if a.get("RB_NO") in ("P1", "P2") and "@ 140" in a.get("RB_DIA", "") and abs(e.dxf.insert.x - cx) < 4500 and abs(e.dxf.insert.y - cy) < 2500:
-                bal[a["RB_NO"]] = (e.dxf.insert.x, e.dxf.insert.y)
+            if a.get("RB_NO") in marks and "@" in a.get("RB_DIA", "") and abs(e.dxf.insert.x - cx) < 4500 and abs(e.dxf.insert.y - cy) < 2500:
+                cand.setdefault(a["RB_NO"], []).append((e.dxf.insert.x, e.dxf.insert.y))
+    dlines = [(e.dxf.start, e.dxf.end) for e in msp if e.dxftype() == "LINE" and e.dxf.layer == "CS-DIML"]
     out = {}
-    for no, (bx, by) in bal.items():
+    for no in marks:
         ends = []
-        for e in msp:
-            if e.dxftype() == "LINE" and e.dxf.layer == "CS-DIML":
-                a, b = e.dxf.start, e.dxf.end
+        for bx, by in sorted(cand.get(no, []), key=lambda c: math.hypot(c[0] - cx, c[1] - cy)):
+            for a, b in dlines:
                 for p, q in ((a, b), (b, a)):  # q 가 풍선 쪽 끝, p 가 링 쪽 끝
                     if math.hypot(q.x - bx, q.y - by) < 30 and math.hypot(p.x - cx, p.y - cy) < 1400:
                         ends.append(math.hypot(p.x - cx, p.y - cy))
+            if ends:
+                break
         if not ends:
             raise RuntimeError("풍선 %s 의 지시선을 못 찾음" % no)
         r = sum(ends) / len(ends)
         out[no] = "inner" if abs(r - rings["r_inner"]) < abs(r - rings["r_outer"]) else "outer"
         out["r_" + no] = rings["r_inner"] if out[no] == "inner" else rings["r_outer"]
-    if out.get("P1") == out.get("P2"):
-        raise RuntimeError("P1·P2 지시선이 같은 링을 가리킴: %s" % out)
+    if out.get(marks[0]) == out.get(marks[1]):
+        raise RuntimeError("%s·%s 지시선이 같은 링을 가리킴: %s" % (marks[0], marks[1], out))
     return out
 
 
@@ -426,13 +431,13 @@ def read_coping_table(dxf):
     return out
 
 
-def read_axial_ends(dxf18):
+def read_axial_ends(dxf18, marks=("P1", "P2")):
     """정면도(왼쪽 철근망 그림 + 오른쪽 상세)의 주철근 선(CS-RBAR-MAJR 수직선) 끝 높이를 읽어 길이가 다른 쪽을 찾는다.
-    반환 {'long': (ymin, ymax), 'short': (ymin, ymax), 'short_end': 'top'|'bottom', 'delta': 차이(mm), 'short_mark': 'P1'|'P2'}.
-    짧은 선이 놓인 x 반폭(≈ 링 반지름)이 어느 링에 가까운지로 P1·P2 를 정한다(링 배정 = read_ring_assignment)."""
+    반환 {'long': (ymin, ymax), 'short': (ymin, ymax), 'short_end': 'top'|'bottom', 'delta': 차이(mm), 'short_mark': marks 중 하나}.
+    짧은 선이 놓인 x 반폭(≈ 링 반지름)이 어느 링에 가까운지로 마크를 정한다(링 배정 = read_ring_assignment)."""
     sl = read_section_lines(dxf18)
     rings = read_section_rings(dxf18)
-    asg = read_ring_assignment(dxf18)
+    asg = read_ring_assignment(dxf18, marks)
     doc = ezdxf.readfile(dxf18)
     groups = {}
     for e in doc.modelspace():
@@ -451,7 +456,7 @@ def read_axial_ends(dxf18):
         raise RuntimeError("짧은 선이 윗끝·아랫끝 어느 한쪽만 다른 것이 아님: %s %s" % (g_long, g_short))
     half = (max(xs_short) - min(xs_short)) / 2.0
     ring = "inner" if abs(half - rings["r_inner"]) < abs(half - rings["r_outer"]) else "outer"
-    mark = "P1" if asg["P1"] == ring else "P2"
+    mark = marks[0] if asg[marks[0]] == ring else marks[1]
     return {"long": g_long, "short": g_short, "short_end": end, "delta": float(delta), "short_mark": mark, "short_half_width": half}
 
 

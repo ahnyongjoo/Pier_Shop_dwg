@@ -439,7 +439,7 @@ def build(S, dxf, base3dm, out3dm, chk_json):
             for r_ in v_["rows"]:
                 # 풍선 지시선이 남은 마크들에만 닿은 줄(예: C3·C6 풍선이 3개씩) 또는 풍선이 닿지 않은 줄 중 점 수가 본수 합과 같은 줄
                 pm_ = set(r_["pointed"])
-                if len(r_["dots"]) == need_ and (not pm_ or pm_ <= set(un_) or ((pm_ - set(un_)) <= {"C14"} and bool(pm_ & set(un_)))):
+                if len(r_["dots"]) == need_ and (not pm_ or pm_ <= set(un_) or ((pm_ - set(un_)) <= set(FB.get("elimination_extra_pointed_marks", ["C14"])) and bool(pm_ & set(un_)))):
                     cands_.append((nm_, [x_ - (x0_ + x1_) / 2.0 for x_ in r_["dots"]], r_["y"], _a, _b, 0 if (pm_ & set(un_)) else 1))
         cands_.sort(key=lambda c_: c_[5])                                  # 풍선 지시선이 이 마크들에 닿은 줄을 풍선이 아무 데도 안 닿은 줄보다 먼저
         if cands_:
