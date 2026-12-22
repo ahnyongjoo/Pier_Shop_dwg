@@ -1,9 +1,10 @@
 # -*- coding: utf-8 -*-
 """viewer.html: 연한 초록 테마 + 탭(모델 보기 / 도면-도면 엑셀 올리기 / 도면-모델 엑셀 올리기) + 간섭 list 내려받기 버튼."""
 import re
+import os
 import shutil
 
-p = r"D:\★Pier 자료\pier_v1\Pier_T_rebar\Code\rebar_pipeline\web\viewer.html"
+p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "web", "viewer.html")  # 저장소의 web/viewer.html
 shutil.copy(p, p + ".bak_20261112g")
 s = open(p, encoding="utf-8").read()
 

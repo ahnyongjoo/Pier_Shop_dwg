@@ -10,7 +10,10 @@ import subprocess
 import sys
 import time
 
-RHINO = r"C:\Program Files\Rhino 8\System\Rhino.exe"
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import settings as ST  # noqa: E402
+
+RHINO = os.environ.get("RHINO_EXE") or ST.pipeline().get("rhino_exe", r"C:\Program Files\Rhino 8\System\Rhino.exe")
 CLIENT = os.environ.get("RHINO_MCP_CLIENT") or os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "rhino_mcp", "rhino_mcp_client.py"))  # 저장소의 Code/rhino_mcp
 PORT = 9876
 

@@ -18,7 +18,7 @@ import time
 H = os.path.dirname(os.path.abspath(__file__))
 PY = sys.executable
 import settings as ST  # noqa: E402
-RHINO = ST.pipeline().get("rhino_exe", r"C:\Program Files\Rhino 8\System\Rhino.exe")
+RHINO = os.environ.get("RHINO_EXE") or ST.pipeline().get("rhino_exe", r"C:\Program Files\Rhino 8\System\Rhino.exe")
 sys.stdout.reconfigure(encoding="utf-8")
 
 

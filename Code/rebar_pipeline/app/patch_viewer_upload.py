@@ -1,8 +1,9 @@
 # -*- coding: utf-8 -*-
 """viewer.html: '도면 올리기' 탭(프로젝트 선택·새 프로젝트·dxf 여러 개 올리기·역할 표시·분석 시작·진행 로그)."""
+import os
 import shutil
 
-p = r"D:\★Pier 자료\pier_v1\Pier_T_rebar\Code\rebar_pipeline\web\viewer.html"
+p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "web", "viewer.html")  # 저장소의 web/viewer.html
 shutil.copy(p, p + ".bak_20261112h")
 s = open(p, encoding="utf-8").read()
 

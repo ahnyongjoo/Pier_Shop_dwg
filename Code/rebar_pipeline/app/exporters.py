@@ -44,7 +44,7 @@ def interference_xlsx(proj, pier_jsons, out, img_dir):
     wb = Workbook()
     ws0 = wb.active
     ws0.title = "요약"
-    ws0["A1"] = "간섭 list — 철근끼리 겹친 곳 (곡천교 6개 교각)"
+    ws0["A1"] = "간섭 list — 철근끼리 겹친 곳 (%s, 교각 %d개)" % (os.path.basename(os.path.normpath(proj)), len(pier_jsons))
     ws0["A1"].font = Font(bold=True, size=14)
     ws0["A2"] = "간섭 = 두 철근 중심선 사이 거리가 두 지름의 절반 합보다 작은 곳. 사용자 방침: 모델링 단계에서는 간섭을 고려하지 않고 도면 위치를 따르며, 이 list 를 보고 다음 단계(간섭 회피 → 시공상세도)에서 처리한다."
     ws0.merge_cells("A2:F2")

@@ -9,7 +9,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import drawing_reader as DR
 
-BASE = r"D:\★Pier 자료\pier_v1\Pier_T_rebar\심수석님 검토 파일\대호지교"
+# 검산할 도면 세트(dxf) 폴더: 환경 변수 REBAR_VERIFY_DIR(대호지교 교각도(17)·(19)~(21) 형식). 비어 있으면 검산을 건너뛴다.
+BASE = os.environ.get("REBAR_VERIFY_DIR", "")
 UNIT = {"D13": 0.995, "D16": 1.56, "D19": 2.25, "D22": 3.04, "D25": 3.98, "D29": 5.04, "D32": 6.23, "D35": 7.51}  # KS D 3504 단위중량(kg/m, 도면 표와 같음)
 
 
@@ -29,6 +30,9 @@ def drawing_total(dxf, y_pat=r"^총\s*계$"):
 
 
 def main():
+    if not BASE or not os.path.isdir(BASE):
+        print("재료표 검산 건너뜀: REBAR_VERIFY_DIR(도면 dxf 폴더)가 없음")
+        return 0
     fails = []
     f17 = DR.find_dxf(BASE, "교각도(17)")
     cop = DR.read_coping_table(f17)

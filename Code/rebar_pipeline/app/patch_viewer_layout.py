@@ -1,9 +1,10 @@
 # -*- coding: utf-8 -*-
 """viewer.html: 두 엑셀 올리기 탭 제거 → 왼쪽 위에 내려받기·올리기 버튼(구조체 위), 결과는 팝업. 모델 열기 = 3dm·obj·ifc·rvt·json 가져오기."""
 import re
+import os
 import shutil
 
-p = r"D:\★Pier 자료\pier_v1\Pier_T_rebar\Code\rebar_pipeline\web\viewer.html"
+p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "web", "viewer.html")  # 저장소의 web/viewer.html
 shutil.copy(p, p + ".bak_20261112j")
 s = open(p, encoding="utf-8").read()
 

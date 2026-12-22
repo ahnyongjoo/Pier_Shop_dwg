@@ -62,8 +62,8 @@ def export_dm():
         if not piers:
             abort(404, "모델이 없습니다 — 먼저 도면을 올려 분석하세요")
         notes = {}
-        if pname() == "곡천교":
-            np_ = os.path.join(DATA, "length_notes_곡천교.json")
+        np_ = os.path.join(DATA, "length_notes_%s.json" % pname())  # 프로젝트별 길이 메모(있을 때만, 예: length_notes_곡천교.json)
+        if os.path.exists(np_):
             notes = {k: v for k, v in json.load(open(np_, encoding="utf-8")).items() if not k.startswith("_")}
         f = _export_path("도면-모델_점검")
         EG.draw_model_xlsx(pname(), piers, f, os.path.join(proj(), "점검", "이미지"), notes)

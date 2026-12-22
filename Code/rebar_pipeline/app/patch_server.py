@@ -29,7 +29,7 @@ def ensure_interference():
 @app.route("/api/export/interference")
 def export_if():
     piers = ensure_interference()
-    out = os.path.join(TEMP, "곡천교_간섭list_%s.xlsx" % time.strftime("%Y%m%d"))
+    out = os.path.join(TEMP, "%s_간섭list_%s.xlsx" % (os.path.basename(os.path.normpath(PROJ)), time.strftime("%Y%m%d")))
     EX.interference_xlsx(PROJ, piers, out, os.path.join(PROJ, "점검", "간섭이미지"))
     return send_file(out, as_attachment=True, download_name=os.path.basename(out))
 

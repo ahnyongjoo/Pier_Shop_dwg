@@ -1,8 +1,9 @@
 # -*- coding: utf-8 -*-
 """viewer.html: 엑셀 올리기 탭에 '반영 방식' 열과 '결정 반영하여 다시 만들기' 버튼."""
+import os
 import shutil
 
-p = r"D:\★Pier 자료\pier_v1\Pier_T_rebar\Code\rebar_pipeline\web\viewer.html"
+p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "web", "viewer.html")  # 저장소의 web/viewer.html
 shutil.copy(p, p + ".bak_20261112i")
 s = open(p, encoding="utf-8").read()
 

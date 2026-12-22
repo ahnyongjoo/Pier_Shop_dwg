@@ -77,7 +77,7 @@ for lay in lays:
     tbl += "0\nLAYER\n2\n%s\n70\n0\n62\n%d\n6\nCONTINUOUS\n" % (lay[0], lay[1])
 tbl += "0\nENDTAB\n0\nTABLE\n2\nSTYLE\n70\n1\n0\nSTYLE\n2\nKOR\n70\n0\n40\n0.0\n41\n1.0\n50\n0.0\n71\n0\n42\n200.0\n3\nmalgun.ttf\n4\n\n0\nENDTAB\n0\nENDSEC\n"
 body = "0\nSECTION\n2\nENTITIES\n" + "\n".join(ents) + "\n0\nENDSEC\n0\nEOF\n"
-p = "C:\\temp\\matl_utf8.dxf"   # 스크래치 경로로 변경해서 사용
+p = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "matl_utf8.dxf")   # 사용자 임시 폴더
 System.IO.File.WriteAllText(p, (hdr + tbl + body).replace("\n", "\r\n"), System.Text.UTF8Encoding(False))
 result = "ents=%d total=%.3fm %.3ft" % (len(ents), gl, gw)
 print(result)
