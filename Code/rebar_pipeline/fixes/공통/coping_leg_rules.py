@@ -17,9 +17,13 @@
     result = ns["run"](dry=True)            # 시험 실행: 수치만
     result = ns["run"](dry=False)           # 반영(문서를 바꾼다. 저장은 호출한 쪽이 한다)
 
-철근은 객체 이름 P1-RC-C?-y±NNN(중심선 곡선)과 P1-R-C?-y±NNN(파이프)로 찾는다. 프로젝트마다 이름이 다르면 run() 의 인자로 바꾼다.
+철근은 객체 이름 P1-RC-C?-y±NNN(중심선 곡선)과 P1-R-C?-y±NNN(파이프)로 찾는다. 이름 머리(P1)가 다르면 run(root="P1완도_모델방") 처럼 주고, 비우면 문서에서 '<머리>-RC-' 이름이 가장 많은 머리를 쓴다.
+좌·우 두 조각으로 나뉜 철근(이름 끝 -좌·-우, 옥성교·산외교)은 이 규칙이 다루지 않아 결과에 '건너뜀'으로 남긴다(문서는 바꾸지 않음).
 """
+from __future__ import unicode_literals  # 한글 이름(-좌 등)이 결과 문장에 섞여도 IronPython 에서 깨지지 않게
+
 import math
+import re
 import Rhino
 import Rhino.Geometry as rg
 
@@ -251,7 +255,21 @@ def corner_with_cover(big, leg_line, a_target, R0, corner_ref, brep, min_cover=9
 
 # ---------------------------------------------------------------- 마크별 적용
 def y_of(name, prefix):
-    return int(name[len(prefix):][1:])
+    """이름에서 y 위치(정수)를 읽는다: '<prefix>y+125'. 뒤에 글자가 더 붙은 이름(좌·우 두 조각 '-좌' 등)은 이 규칙이
+    다루지 않으므로 None(호출 쪽에서 '건너뜀'으로 남긴다)."""
+    m = re.match(r"y([+-]?\d+)$", name[len(prefix):])
+    return int(m.group(1)) if m else None
+
+
+def detect_root(doc):
+    """객체 이름 머리: '<머리>-RC-' 이름이 가장 많은 머리(예: P1, P1완도_모델방). 없으면 'P1'."""
+    cnt = {}
+    for o in doc.Objects:
+        nm = o.Name or ""
+        i = nm.find("-RC-")
+        if i > 0:
+            cnt[nm[:i]] = cnt.get(nm[:i], 0) + 1
+    return max(cnt, key=cnt.get) if cnt else "P1"
 
 
 def rebuild_c6(g, c1_curves, y_value, pitch_half, a_target, R, brep):
@@ -338,8 +356,11 @@ def cut_long_leg(g, zl, zr, exact_ends):
 
 
 # ---------------------------------------------------------------- 실행
-def run(dry=True, c6="C6", align=("C2", "C3", "C4", "C5"), cut=("C1", "C4"), pitch_half=125, a_c6=A_C6, rb=RB_DEFAULT, doc=None):
+def run(dry=True, c6="C6", align=("C2", "C3", "C4", "C5"), cut=("C1", "C4"), pitch_half=125, a_c6=A_C6, rb=RB_DEFAULT, doc=None, root=None):
     d = doc if doc is not None else Rhino.RhinoDoc.ActiveDoc
+    R = root or detect_root(d)
+    RC = R + "-RC-"
+    RP = R + "-R-"
     brep = find_coping(d)
     out = []
     if brep is None:
@@ -347,19 +368,26 @@ def run(dry=True, c6="C6", align=("C2", "C3", "C4", "C5"), cut=("C1", "C4"), pit
     bars = {}
     pipes = {}
     for mk in sorted(set((c6, "C1") + tuple(align) + tuple(cut))):
-        b, p = collect(d, "P1-RC-%s-y" % mk, "P1-R-%s-y" % mk)
+        b, p = collect(d, RC + "%s-y" % mk, RP + "%s-y" % mk)
         bars[mk] = b
         pipes[mk] = p
     c1_curves = {}
     for nm, o in bars["C1"].items():
-        c1_curves[nm[len("P1-RC-C1-"):]] = o.Geometry
+        y = y_of(nm, RC + "C1-")
+        if y is None:
+            out.append("%s 건너뜀: 이름 형식 미지원(좌·우 조각 등)" % nm)
+            continue
+        c1_curves["y%+d" % y] = o.Geometry
     done = 0
     changed = 0
     # 1) C6
     for nm in sorted(bars[c6].keys()):
         o = bars[c6][nm]
         g = o.Geometry
-        y = y_of(nm, "P1-RC-%s-" % c6)
+        y = y_of(nm, RC + "%s-" % c6)
+        if y is None:
+            out.append("%s 건너뜀: 이름 형식 미지원(좌·우 조각 등)" % nm)
+            continue
         new, why, radii = rebuild_c6(g, c1_curves, y, pitch_half, a_c6, rb, brep)
         if new is None:
             out.append("%s 건너뜀: %s" % (nm, why))
@@ -373,14 +401,17 @@ def run(dry=True, c6="C6", align=("C2", "C3", "C4", "C5"), cut=("C1", "C4"), pit
         if abs(dl) > 0.5:
             changed += 1
         if not dry:
-            if replace_bar(d, o, pipes[c6][nm.replace("P1-RC-", "P1-R-", 1)], new, "rule_leg", u"코핑 다리발 규칙: C1 선 위로 맞춤"):
+            if replace_bar(d, o, pipes[c6][nm.replace(RC, RP, 1)], new, "rule_leg", u"코핑 다리발 규칙: C1 선 위로 맞춤"):
                 done += 1
     # 2) 다리발을 C1 선(또는 양옆 C1 중간 선)에 맞춤: C2·C3·C4·C5. 꺾임 반지름·꼭짓점 거리(b)는 원래 값 유지
     for mk in align:
         for nm in sorted(bars[mk].keys()):
             o = bars[mk][nm]
             g = o.Geometry
-            y = y_of(nm, "P1-RC-%s-" % mk)
+            y = y_of(nm, RC + "%s-" % mk)
+            if y is None:
+                out.append("%s 건너뜀: 이름 형식 미지원(좌·우 조각 등)" % nm)
+                continue
             new, why = rebuild_short(g, c1_curves, y, pitch_half)
             if new is None:
                 out.append("%s 건너뜀: %s" % (nm, why))
@@ -391,17 +422,22 @@ def run(dry=True, c6="C6", align=("C2", "C3", "C4", "C5"), cut=("C1", "C4"), pit
             if abs(dl) > 0.5:
                 changed += 1
             if not dry:
-                if replace_bar(d, o, pipes[mk][nm.replace("P1-RC-", "P1-R-", 1)], new, "rule_leg", u"코핑 다리발 규칙: C1 선 위로 맞춤"):
+                if replace_bar(d, o, pipes[mk][nm.replace(RC, RP, 1)], new, "rule_leg", u"코핑 다리발 규칙: C1 선 위로 맞춤"):
                     done += 1
     # 3) 긴 다리발(C1·C4): C6 호 시작점에서 자름 (C6 가 먼저 바뀐 뒤의 값을 쓴다)
     c6_curves = {}
     for nm, o in (bars[c6] if dry else dict((n, d.Objects.FindId(ob.Id)) for n, ob in bars[c6].items())).items():
-        c6_curves[nm[len("P1-RC-%s-" % c6):]] = o.Geometry
+        y = y_of(nm, RC + "%s-" % c6)
+        if y is not None:
+            c6_curves["y%+d" % y] = o.Geometry
     for mk in cut:
         for nm in sorted(bars[mk].keys()):
             o = bars[mk][nm]
             g = o.Geometry if dry else d.Objects.FindId(o.Id).Geometry
-            y = y_of(nm, "P1-RC-%s-" % mk)
+            y = y_of(nm, RC + "%s-" % mk)
+            if y is None:
+                out.append("%s 건너뜀: 이름 형식 미지원(좌·우 조각 등)" % nm)
+                continue
             key = "y%+d" % y
             if key in c6_curves:
                 c6g = c6_curves[key]
@@ -428,7 +464,7 @@ def run(dry=True, c6="C6", align=("C2", "C3", "C4", "C5"), cut=("C1", "C4"), pit
             if abs(dl) > 0.5:
                 changed += 1
             if not dry:
-                if replace_bar(d, o, pipes[mk][nm.replace("P1-RC-", "P1-R-", 1)], new, "rule_cut", u"코핑 다리발 규칙: C6 호 시작점에서 자름"):
+                if replace_bar(d, o, pipes[mk][nm.replace(RC, RP, 1)], new, "rule_cut", u"코핑 다리발 규칙: C6 호 시작점에서 자름"):
                     done += 1
     out.insert(0, "dry=%s 처리=%d 길이가 바뀐 본=%d" % (dry, done, changed))
     return "\n".join(out)

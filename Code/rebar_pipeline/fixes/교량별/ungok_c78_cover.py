@@ -6,6 +6,27 @@ import math
 import Rhino
 import Rhino.Geometry as rg
 d = Rhino.RhinoDoc.ActiveDoc
+# 객체 이름 머리(ROOT): 호출 쪽에서 ROOT 를 정의하지 않았으면 문서에서 '<머리>-RC-' 이름이 가장 많은 머리를 쓴다(예: P1, P1완도_모델방).
+try:
+    ROOT
+except NameError:
+    ROOT = None
+if not ROOT:
+    _es = Rhino.DocObjects.ObjectEnumeratorSettings()
+    _es.HiddenObjects = True
+    _es.LockedObjects = True
+    _cnt = {}
+    for _o in Rhino.RhinoDoc.ActiveDoc.Objects.GetObjectList(_es):
+        _n = _o.Name or ""
+        _i = _n.find("-RC-")
+        if _i > 0:
+            _cnt[_n[:_i]] = _cnt.get(_n[:_i], 0) + 1
+    ROOT = "P1"
+    _best = 0
+    for _k in _cnt:
+        if _cnt[_k] > _best:
+            _best = _cnt[_k]
+            ROOT = _k
 tol = d.ModelAbsoluteTolerance
 atol = d.ModelAngleToleranceRadians
 es = Rhino.DocObjects.ObjectEnumeratorSettings()
@@ -16,17 +37,17 @@ cur = {}
 brp = {}
 for o in d.Objects.GetObjectList(es):
     n = o.Name or ""
-    if n == "P1-CP":
+    if n == ROOT + "-CP":
         cp = o.Geometry
-    elif n.startswith("P1-RC-C7-") or n.startswith("P1-RC-C8-"):
+    elif n.startswith(ROOT + "-RC-C7-") or n.startswith(ROOT + "-RC-C8-"):
         cur[n] = o
-    elif n.startswith("P1-R-C7-") or n.startswith("P1-R-C8-"):
+    elif n.startswith(ROOT + "-R-C7-") or n.startswith(ROOT + "-R-C8-"):
         brp[n] = o
 res = []
 done = 0
 for n in sorted(cur.keys()):
     o = cur[n]
-    bo = brp.get(n.replace("P1-RC-", "P1-R-", 1))
+    bo = brp.get(n.replace(ROOT + "-RC-", ROOT + "-R-", 1))
     segs = o.Geometry.DuplicateSegments()
     if bo is None or len(segs) != 5:
         res.append("skip " + n)

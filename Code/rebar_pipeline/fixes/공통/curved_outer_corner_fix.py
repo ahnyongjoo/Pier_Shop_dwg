@@ -5,6 +5,27 @@ import math
 import Rhino
 import Rhino.Geometry as rg
 d = Rhino.RhinoDoc.ActiveDoc
+# 객체 이름 머리(ROOT): 호출 쪽에서 ROOT 를 정의하지 않았으면 문서에서 '<머리>-RC-' 이름이 가장 많은 머리를 쓴다(예: P1, P1완도_모델방).
+try:
+    ROOT
+except NameError:
+    ROOT = None
+if not ROOT:
+    _es = Rhino.DocObjects.ObjectEnumeratorSettings()
+    _es.HiddenObjects = True
+    _es.LockedObjects = True
+    _cnt = {}
+    for _o in Rhino.RhinoDoc.ActiveDoc.Objects.GetObjectList(_es):
+        _n = _o.Name or ""
+        _i = _n.find("-RC-")
+        if _i > 0:
+            _cnt[_n[:_i]] = _cnt.get(_n[:_i], 0) + 1
+    ROOT = "P1"
+    _best = 0
+    for _k in _cnt:
+        if _cnt[_k] > _best:
+            _best = _cnt[_k]
+            ROOT = _k
 tol = d.ModelAbsoluteTolerance
 atol = d.ModelAngleToleranceRadians
 es = Rhino.DocObjects.ObjectEnumeratorSettings()
@@ -13,12 +34,12 @@ es.NormalObjects = True
 cur = {}
 for o in d.Objects.GetObjectList(es):
     n = o.Name or ""
-    if n in NAMES or n.replace("P1-R-", "P1-RC-", 1) in NAMES:
+    if n in NAMES or n.replace(ROOT + "-R-", ROOT + "-RC-", 1) in NAMES:
         cur[n] = o
 res = []
 for nm in NAMES:
     o = cur.get(nm)
-    bo = cur.get(nm.replace("P1-RC-", "P1-R-", 1))
+    bo = cur.get(nm.replace(ROOT + "-RC-", ROOT + "-R-", 1))
     if o is None or bo is None:
         res.append("missing " + nm)
         continue
@@ -70,7 +91,7 @@ for nm in NAMES:
     l1 = nc.GetLength()
     cp = None
     for o3 in d.Objects.GetObjectList(es):
-        if (o3.Name or "") == "P1-CP":
+        if (o3.Name or "") == ROOT + "-CP":
             cp = o3.Geometry
     mn = 1e9
     for i in range(3001):

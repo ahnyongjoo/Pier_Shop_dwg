@@ -1,0 +1,82 @@
+{
+ "교량": "운곡교",
+ "설명": "공통 도구 값은 교량마다 다르다. null = 아직 정하지 않은 값(도면에서 읽어 넣는다). ROOT 비우면 모델에서 자동.",
+ "ROOT": "",
+ "ROOT_참고": "앱 모델은 P1, 수정26 모델은 P1완도_모델방",
+ "스크립트": {
+  "ungok_b9_hook_fix": {
+   "EXT90": 96.0,
+   "EXT180": 64.0
+  },
+  "ungok_c78_bend_fillet": {
+   "RMIN": 64.4
+  },
+  "ungok_c78_cover": {
+   "TARGET": null
+  },
+  "ungok_cap_leg_resize": {
+   "J_BY_MARK": {
+    "B5": 1050,
+    "B11": 580
+   }
+  },
+  "ungok_b10_ring_lap": {
+   "JLAP": null
+  },
+  "ungok_coping_loop_lap": {
+   "JLAP": null
+  },
+  "ungok_coping_loop_lap1": {
+   "JLAP": null
+  },
+  "ungok_coping_stirrup_pair": {
+   "CLEG": null
+  },
+  "ungok_p3_ring_lap": {
+   "JLAP": null
+  },
+  "ungok_s12_pedestal_fix": {},
+  "kds_bend_fix": {
+   "MARKS": []
+  },
+  "kds_bend_fix2": {
+   "MARKS": []
+  },
+  "main_bar_cover_fix": {
+   "MARKS": null,
+   "TARGET": 100.0,
+   "STEP": 5.0,
+   "MAXS": 300.0,
+   "REDO": false
+  },
+  "lapz_fix": {
+   "MARKS": null
+  },
+  "curved_bar_fix": {
+   "MARKS": [
+    "C7",
+    "C8"
+   ],
+   "TARGET": 100.0,
+   "RMIN": 64.4
+  },
+  "curved_bar_arcs": {
+   "MARKS": [
+    "C7",
+    "C8"
+   ],
+   "RMIN": 64.4
+  },
+  "curved_outer_corner_fix": {
+   "NAMES": null,
+   "RMIN": null
+  },
+  "stirrup_width_fix": {
+   "TARGET": null
+  },
+  "stirrup_height_fix": {
+   "DZ": null
+  },
+  "coping_leg_rules": {}
+ }
+}

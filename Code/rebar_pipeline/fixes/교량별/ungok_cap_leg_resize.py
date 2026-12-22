@@ -3,13 +3,27 @@
 # 중심선(P1-RC-*)을 다시 만들고 같은 반지름의 파이프(P1-R-*)로 교체한다. 속성·이름·레이어는 그대로 둔다.
 # 주의: execute_code는 모듈 변수가 함수에서 보이지 않으므로 함수 하나에 모두 넣고, 중첩 def·컴프리헨션을 쓰지 않는다.
 # 호출: res = run({"B5": 1050, "B11": 580}, True)   # True=시험(문서 변경 없음), False=적용
+# 객체 이름 머리가 P1 이 아니면 run(..., ROOT="P1완도_모델방") 처럼 준다. 비우면 문서에서 가장 많은 '<머리>-RC-' 머리를 쓴다.
 
 
-def run(J_BY_MARK, DRY):
+def run(J_BY_MARK, DRY, ROOT=None):
     import math
     import Rhino
     import Rhino.Geometry as rg
     d = Rhino.RhinoDoc.ActiveDoc
+    if not ROOT:
+        cnt = {}
+        for o in d.Objects:
+            n = o.Name or ""
+            i = n.find("-RC-")
+            if i > 0:
+                cnt[n[:i]] = cnt.get(n[:i], 0) + 1
+        ROOT = "P1"
+        best = 0
+        for k in cnt:
+            if cnt[k] > best:
+                best = cnt[k]
+                ROOT = k
     tol = d.ModelAbsoluteTolerance
     atol = d.ModelAngleToleranceRadians
     out = []
@@ -17,9 +31,9 @@ def run(J_BY_MARK, DRY):
     breps = {}
     for o in d.Objects:
         n = o.Name or ""
-        if n.startswith("P1-RC-B5-") or n.startswith("P1-RC-B11-"):
+        if n.startswith(ROOT + "-RC-B5-") or n.startswith(ROOT + "-RC-B11-"):
             curves[n] = o
-        elif n.startswith("P1-R-B5-") or n.startswith("P1-R-B11-"):
+        elif n.startswith(ROOT + "-R-B5-") or n.startswith(ROOT + "-R-B11-"):
             breps[n] = o
     done = 0
     for name in sorted(curves.keys()):
@@ -28,7 +42,7 @@ def run(J_BY_MARK, DRY):
         if mark not in J_BY_MARK:
             continue
         jlen = J_BY_MARK[mark]
-        bobj = breps.get(name.replace("P1-RC-", "P1-R-", 1))
+        bobj = breps.get(name.replace(ROOT + "-RC-", ROOT + "-R-", 1))
         if bobj is None:
             out.append("no brep " + name)
             continue

@@ -1,0 +1,44 @@
+{
+ "교량": "(새 교량 이름)",
+ "설명": "공통 도구 값은 교량마다 다르다. null = 아직 정하지 않은 값(도면에서 읽어 넣는다). ROOT 비우면 모델에서 자동.",
+ "ROOT": "",
+ "ROOT_참고": "새 교량은 공통 도구만 쓴다. 이 파일을 복사해 이름을 바꾸고 값을 채운다",
+ "스크립트": {
+  "kds_bend_fix": {
+   "MARKS": []
+  },
+  "kds_bend_fix2": {
+   "MARKS": []
+  },
+  "main_bar_cover_fix": {
+   "MARKS": null,
+   "TARGET": 100.0,
+   "STEP": 5.0,
+   "MAXS": 300.0,
+   "REDO": false
+  },
+  "lapz_fix": {
+   "MARKS": null
+  },
+  "curved_bar_fix": {
+   "MARKS": null,
+   "TARGET": 100.0,
+   "RMIN": null
+  },
+  "curved_bar_arcs": {
+   "MARKS": null,
+   "RMIN": null
+  },
+  "curved_outer_corner_fix": {
+   "NAMES": null,
+   "RMIN": null
+  },
+  "stirrup_width_fix": {
+   "TARGET": null
+  },
+  "stirrup_height_fix": {
+   "DZ": null
+  },
+  "coping_leg_rules": {}
+ }
+}

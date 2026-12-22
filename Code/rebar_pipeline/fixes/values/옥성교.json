@@ -1,0 +1,54 @@
+{
+ "교량": "옥성교",
+ "설명": "공통 도구 값은 교량마다 다르다. null = 아직 정하지 않은 값(도면에서 읽어 넣는다). ROOT 비우면 모델에서 자동.",
+ "ROOT": "",
+ "ROOT_참고": "수정22 모델은 P1. 코핑 주철근이 좌·우 두 조각이라 coping_leg_rules 는 건너뜀으로 끝난다",
+ "스크립트": {
+  "ok_c15c17_hook_flip": {},
+  "ok_c7_center_lap": {
+   "JLAP": null
+  },
+  "ok_coping_stirrup_pair": {
+   "CLEG": null
+  },
+  "ok_loop_lap1": {
+   "JBY": null
+  },
+  "kds_bend_fix": {
+   "MARKS": []
+  },
+  "kds_bend_fix2": {
+   "MARKS": []
+  },
+  "main_bar_cover_fix": {
+   "MARKS": null,
+   "TARGET": 100.0,
+   "STEP": 5.0,
+   "MAXS": 300.0,
+   "REDO": false
+  },
+  "lapz_fix": {
+   "MARKS": null
+  },
+  "curved_bar_fix": {
+   "MARKS": null,
+   "TARGET": 100.0,
+   "RMIN": null
+  },
+  "curved_bar_arcs": {
+   "MARKS": null,
+   "RMIN": null
+  },
+  "curved_outer_corner_fix": {
+   "NAMES": null,
+   "RMIN": null
+  },
+  "stirrup_width_fix": {
+   "TARGET": null
+  },
+  "stirrup_height_fix": {
+   "DZ": null
+  },
+  "coping_leg_rules": {}
+ }
+}
