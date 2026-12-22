@@ -1,0 +1,11 @@
+{
+  "project_name": "New HMCMkit Project",
+  "current_feature": null,
+  "features": {},
+  "team_config": {
+    "enabled": false,
+    "max_teammates": 4
+  },
+  "last_bootup": "2026-07-08T16:53:15.320606",
+  "project_level": "Starter"
+}

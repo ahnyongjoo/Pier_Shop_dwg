@@ -1,0 +1,128 @@
+{
+ "DD-01": {
+  "도면": [
+   "D:\\★Pier 자료\\pier_v1\\Pier_T_rebar\\DOC\\04_실행\\이슈이미지_대호지교\\DD-01_도면_변화치수표N5.png",
+   "D:\\★Pier 자료\\pier_v1\\Pier_T_rebar\\DOC\\04_실행\\이슈이미지_대호지교\\DD-01_도면_재료표P5.png"
+  ],
+  "모델": [
+   "D:/★Pier 자료/pier_v1/Pier_T_rebar/DOC/04_실행/이슈이미지_대호지교/DD-01_모델_P5곳수_아랫끝.png"
+  ]
+ },
+ "DD-02": {
+  "도면": [
+   "D:\\★Pier 자료\\pier_v1\\Pier_T_rebar\\DOC\\04_실행\\이슈이미지_대호지교\\DD-02_도면_주기N1.png"
+  ],
+  "모델": [
+   "D:/★Pier 자료/pier_v1/Pier_T_rebar/DOC/04_실행/이슈이미지_대호지교/DD-02_모델_상부구간.png"
+  ]
+ },
+ "DD-03": {
+  "도면": [
+   "D:\\★Pier 자료\\pier_v1\\Pier_T_rebar\\DOC\\04_실행\\이슈이미지_대호지교\\DD-03_도면_철근표H.png",
+   "D:\\★Pier 자료\\pier_v1\\Pier_T_rebar\\DOC\\04_실행\\이슈이미지_대호지교\\DD-03_도면_구조H.png"
+  ],
+  "모델": [
+   "D:/★Pier 자료/pier_v1/Pier_T_rebar/DOC/04_실행/이슈이미지_대호지교/DD-03_모델_기둥상부.png"
+  ]
+ },
+ "DD-04": {
+  "도면": [
+   "D:\\★Pier 자료\\pier_v1\\Pier_T_rebar\\DOC\\04_실행\\이슈이미지_대호지교\\DD-04_도면_표길이C12-C19.png"
+  ],
+  "모델": [
+   "D:/★Pier 자료/pier_v1/Pier_T_rebar/DOC/04_실행/이슈이미지_대호지교/DD-04_모델_P10코핑.png"
+  ]
+ },
+ "DD-05": {
+  "도면": [
+   "D:\\★Pier 자료\\pier_v1\\Pier_T_rebar\\DOC\\04_실행\\이슈이미지_대호지교\\DD-05_도면_정면도@127.png",
+   "D:\\★Pier 자료\\pier_v1\\Pier_T_rebar\\DOC\\04_실행\\이슈이미지_대호지교\\DD-05_도면_단면@140.png"
+  ],
+  "모델": [
+   "D:/★Pier 자료/pier_v1/Pier_T_rebar/DOC/04_실행/이슈이미지_대호지교/DD-05_모델_링단면.png"
+  ]
+ },
+ "DD-06": {
+  "도면": [
+   "D:\\★Pier 자료\\pier_v1\\Pier_T_rebar\\DOC\\04_실행\\이슈이미지_대호지교\\DD-06_도면_코핑정면도_윗변피복.png"
+  ],
+  "모델": [
+   "D:/★Pier 자료/pier_v1/Pier_T_rebar/DOC/04_실행/이슈이미지_대호지교/DD-06_모델_P10코핑스터럽.png"
+  ]
+ },
+ "DD-07": {
+  "도면": [
+   "D:\\★Pier 자료\\pier_v1\\Pier_T_rebar\\DOC\\04_실행\\이슈이미지_대호지교\\DD-07_도면_단면AA.png"
+  ],
+  "모델": [
+   "D:/★Pier 자료/pier_v1/Pier_T_rebar/DOC/04_실행/이슈이미지_대호지교/DD-07_모델_피복단면.png"
+  ]
+ },
+ "DD-09": {
+  "도면": [
+   "D:\\★Pier 자료\\pier_v1\\Pier_T_rebar\\DOC\\04_실행\\이슈이미지_대호지교\\DD-09_도면_재료표C19-C24.png",
+   "D:\\★Pier 자료\\pier_v1\\Pier_T_rebar\\DOC\\04_실행\\이슈이미지_대호지교\\DD-09_도면_코핑정면도_양끝.png"
+  ],
+  "모델": [
+   "D:/★Pier 자료/pier_v1/Pier_T_rebar/DOC/04_실행/이슈이미지_대호지교/DD-09_모델_P10코핑_띠갈고리_정면.png",
+   "D:/★Pier 자료/pier_v1/Pier_T_rebar/DOC/04_실행/이슈이미지_대호지교/DD-09_모델_P10코핑_띠갈고리_평면.png"
+  ]
+ },
+ "DD-08": {
+  "도면": [
+   "D:\\★Pier 자료\\pier_v1\\Pier_T_rebar\\DOC\\04_실행\\이슈이미지_대호지교\\DD-08_도면_정면도_철근망윗끝.png"
+  ],
+  "모델": [
+   "D:/★Pier 자료/pier_v1/Pier_T_rebar/DOC/04_실행/이슈이미지_대호지교/DD-08_모델_철근망윗끝.png"
+  ]
+ },
+ "AS-01": {
+  "도면": [
+   "D:\\★Pier 자료\\pier_v1\\Pier_T_rebar\\DOC\\04_실행\\이슈이미지_대호지교\\AS-01_도면_단면링.png"
+  ],
+  "모델": [
+   "D:/★Pier 자료/pier_v1/Pier_T_rebar/DOC/04_실행/이슈이미지_대호지교/AS-01_모델_링순서.png"
+  ]
+ },
+ "AS-02": {
+  "도면": [
+   "D:\\★Pier 자료\\pier_v1\\Pier_T_rebar\\DOC\\04_실행\\이슈이미지_대호지교\\AS-02_도면_재료표P1P2.png"
+  ],
+  "모델": [
+   "D:/★Pier 자료/pier_v1/Pier_T_rebar/DOC/04_실행/이슈이미지_대호지교/AS-02_모델_P1P2아랫끝.png"
+  ]
+ },
+ "AS-03": {
+  "도면": [
+   "D:\\★Pier 자료\\pier_v1\\Pier_T_rebar\\DOC\\04_실행\\이슈이미지_대호지교\\AS-03_도면_상세VII.png"
+  ],
+  "모델": [
+   "D:/★Pier 자료/pier_v1/Pier_T_rebar/DOC/04_실행/이슈이미지_대호지교/AS-03_모델_P3-2이음.png"
+  ]
+ },
+ "AS-04": {
+  "도면": [
+   "D:\\★Pier 자료\\pier_v1\\Pier_T_rebar\\DOC\\04_실행\\이슈이미지_대호지교\\AS-04_도면_상세VI.png"
+  ],
+  "모델": [
+   "D:/★Pier 자료/pier_v1/Pier_T_rebar/DOC/04_실행/이슈이미지_대호지교/AS-04_모델_P3-1원.png"
+  ]
+ },
+ "AS-06": {
+  "도면": [
+   "D:\\★Pier 자료\\pier_v1\\Pier_T_rebar\\DOC\\04_실행\\이슈이미지_대호지교\\AS-06_도면_저부철근상세도.png"
+  ],
+  "모델": [
+   "D:/★Pier 자료/pier_v1/Pier_T_rebar/DOC/04_실행/이슈이미지_대호지교/AS-06_모델_저부철근.png"
+  ]
+ },
+ "AS-14": {
+  "도면": [
+   "D:\\★Pier 자료\\pier_v1\\Pier_T_rebar\\DOC\\04_실행\\이슈이미지_대호지교\\AS-14_도면_정면도상부구간.png",
+   "D:\\★Pier 자료\\pier_v1\\Pier_T_rebar\\DOC\\04_실행\\이슈이미지_대호지교\\AS-14_도면_정면도하부구간.png"
+  ],
+  "모델": [
+   "D:/★Pier 자료/pier_v1/Pier_T_rebar/DOC/04_실행/이슈이미지_대호지교/AS-14_모델_연장구간_상부.png"
+  ]
+ }
+}

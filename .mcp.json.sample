@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "rhino": {
+      "type": "stdio",
+      "command": "<python 경로, 예: C:\\Users\\<사용자>\\miniconda3\\envs\\rhino_mcp\\python.exe>",
+      "args": ["-m", "rhino_mcp.server"],
+      "env": {
+        "PYTHONPATH": "<저장소 경로>\\Code\\rhino_mcp"
+      }
+    }
+  }
+}

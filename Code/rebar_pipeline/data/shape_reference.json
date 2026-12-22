@@ -1,0 +1,15 @@
+{
+ "설명": "기준 범례 = 곡천교 교각도 도면 세트(형식 I~X)의 번호→형상 블록. 이 범례와 같은 시트는 형식 번호가 이미 표준이라 변환하지 않는다. 다른 도면 세트의 범례가 이 표와 다르면 shape_canon 이 블록 모양으로 표준 형식으로 바꾼다.",
+ "blocks": {
+  "I": "CSBSHPE-A00",
+  "II": "CSBSHPE-B00",
+  "III": "CSBSHPE-D00",
+  "IV": "CSBSHPE-D00",
+  "V": "CSBSHPE-H07",
+  "VI": "CSBSHPE-H08",
+  "VII": "CSBSHPE-G14",
+  "VIII": "CSBSHPE-I05",
+  "IX": "CSBSHPE-G57",
+  "X": "CSBSHPE-G65"
+ }
+}

@@ -1,0 +1,568 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>철근 모델 뷰어</title>
+<style>
+:root{--bg:#f1f8f2;--panel:#ffffff;--ink:#1e3a2a;--mute:#5f7d6b;--acc:#a8dcb5;--accink:#1e3a2a;--line:#cfe5d4}
+*{box-sizing:border-box}html,body{margin:0;height:100%;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:13px/1.45 "Malgun Gothic",system-ui,sans-serif}
+#app{display:grid;grid-template-columns:300px 1fr 280px;flex:1;min-height:0}
+@media(max-width:900px){#app{grid-template-columns:1fr;grid-template-rows:40vh 60vh auto}}
+.panel{background:var(--panel);border-right:1px solid var(--line);overflow:auto;padding:10px}
+#info{border-right:0;border-left:1px solid var(--line)}
+h3{margin:.2em 0 .5em;font-size:13px;color:var(--mute);font-weight:600;letter-spacing:.02em}
+.row{display:flex;align-items:center;gap:6px;padding:1px 0}.row label{cursor:pointer;flex:1}
+.tw{cursor:pointer;color:var(--mute);width:14px;text-align:center;user-select:none}
+.kids{margin-left:14px;border-left:1px solid var(--line);padding-left:6px}.hidden{display:none}
+button{background:#e3f2e6;border:1px solid var(--line);color:var(--ink);border:0;border-radius:6px;padding:6px 10px;cursor:pointer;font:inherit}
+a.dl{display:block;text-align:center;background:var(--acc);color:var(--accink);font-weight:700;border-radius:6px;padding:8px 10px;text-decoration:none;cursor:pointer}a.dl:hover{filter:brightness(1.1)}a.dl.busy{opacity:.6;pointer-events:none}
+.tgr{display:flex;gap:5px;align-items:center;margin-bottom:5px;flex-wrap:wrap}.tgr span{width:40px;flex:none;color:var(--mute);font-size:12px}.tgb{white-space:nowrap;padding:5px 6px;font-size:12px;border:1px solid var(--line);background:var(--bg);color:var(--mute)}.tgb.on{background:var(--acc);color:var(--accink);font-weight:700;border-color:var(--acc)}
+button.pri{background:var(--acc);color:var(--accink);font-weight:700}
+#cv{position:relative;min-height:300px}canvas{display:block;width:100%;height:100%}
+#hint{position:absolute;left:10px;bottom:8px;color:var(--mute);font-size:12px;pointer-events:none}
+td{padding:2px 6px 2px 0;vertical-align:top}td:first-child{color:var(--mute);white-space:nowrap}
+.sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px}
+
+#tabs{display:flex;gap:4px;padding:8px 10px 0;background:#dff1e3;border-bottom:1px solid var(--line)}
+.tab{padding:8px 16px;border-radius:8px 8px 0 0;border:1px solid var(--line);border-bottom:none;background:#eaf6ed;color:var(--mute);cursor:pointer;font:inherit}
+.tab.on{background:#ffffff;color:var(--ink);font-weight:700}
+.page{flex:1;overflow:auto;padding:20px 28px;display:none;background:var(--bg)}.page.show{display:block}
+.page h2{margin:.2em 0 .4em;color:#2f6b45}.page table{border-collapse:collapse;margin-top:12px;background:#fff}.page th,.page td{border:1px solid var(--line);padding:5px 10px;text-align:left;vertical-align:top}.page th{background:#dff1e3}
+.badge{display:inline-block;padding:1px 8px;border-radius:10px;background:#d4efdb;color:#2f6b45;font-weight:700}.badge.no{background:#f1f1f1;color:#888;font-weight:400}
+
+.trow{display:flex;align-items:center;gap:6px;margin-bottom:6px;flex-wrap:nowrap}.tlab{width:96px;flex:none;white-space:nowrap;font-size:12px;color:var(--mute)}
+a.dl.s{display:inline-block;white-space:nowrap;padding:5px 8px;font-size:12px}button.up{white-space:nowrap;padding:5px 8px;font-size:12px;background:#e3f2e6;border:1px solid var(--line);cursor:pointer}button.up:hover{background:var(--acc)}
+#modal{position:fixed;inset:0;background:rgba(30,58,42,.35);display:none;align-items:center;justify-content:center;z-index:20}#modal.show{display:flex}
+#mbox{background:#fff;border-radius:12px;max-width:900px;width:92%;max-height:86%;overflow:auto;padding:18px 24px;box-shadow:0 10px 40px rgba(0,0,0,.25)}
+#mbox table{border-collapse:collapse;margin-top:8px}#mbox th,#mbox td{border:1px solid var(--line);padding:4px 9px;text-align:left;vertical-align:top}#mbox th{background:#dff1e3}
+</style></head><body>
+<div id="modal"><div id="mbox"><div style="text-align:right"><button id="mclose">닫기 ✕</button></div><div id="mcontent"></div></div></div>
+<div id="tabs"><button class="tab" data-t="up">도면 올리기</button><button class="tab on" data-t="view">모델 보기</button></div>
+<div id="app">
+ <div class="panel" id="tree"><div id="top" style="margin-bottom:10px">
+<div class="trow"><span class="tlab">도면-도면 검토</span><a class="dl s" href="/api/export/draw-draw" download title="도면 안에서 서로 다른 값을 이미지·사용자 결정 칸과 함께 엑셀로 받기">⬇ 내려받기</a><button class="up" data-k="draw-draw" title="사용자 결정을 적은 엑셀을 올리기">⬆ 올리기</button></div>
+<div class="trow"><span class="tlab">도면-모델 검토</span><a class="dl s" href="/api/export/draw-model" download title="도면과 모델의 개수·길이 대조와 결정 필요 항목을 이미지와 함께 엑셀로 받기">⬇ 내려받기</a><button class="up" data-k="draw-model" title="사용자 결정을 적은 엑셀을 올리기">⬆ 올리기</button></div>
+<div class="trow"><span class="tlab">간섭 list</span><a class="dl s" href="/api/export/interference" download title="철근끼리 겹친 곳을 마크 쌍별로 이미지와 함께 엑셀로 받기">⬇ 내려받기</a></div>
+<div class="trow"><span class="tlab">점검 날짜별</span><a class="dl s" href="/api/export/check-history" download title="길이 대조·간섭·굽힘 점검 결과를 모델 생성 날짜별 보관본과 현재까지 쌓아 비교한 엑셀">⬇ 비교 내려받기</a></div>
+<div class="trow"><span class="tlab">모델</span><button id="openModel" class="up" title="라이노(.3dm)·.obj·.ifc 를 지금 모델 옆에 가져오기 (.rvt 는 IFC 로 내보내 올려야 함)">📂 모델 열기 (3dm·obj·ifc·rvt)</button><input type="file" id="file" accept=".json,.3dm,.obj,.ifc,.rvt" style="display:none"></div>
+<input type="file" id="fx_draw-draw" accept=".xlsx" style="display:none"><input type="file" id="fx_draw-model" accept=".xlsx" style="display:none">
+<div class="trow" id="cplrow" style="display:none"><span class="tlab">커플러 배치</span><select id="cplmode" style="padding:5px;border-radius:6px;border:1px solid var(--line);background:var(--bg);font:inherit"><option value="mid">6 m 간격(기본)</option><option value="zigzag">지그재그</option><option value="none">넣지 않음</option></select><span id="cplmsg" style="font-size:12px;color:var(--mute)"></span></div>
+<div id="dlmsg" style="color:var(--mute);font-size:12px;min-height:14px"></div><div id="modelinfo" style="color:var(--mute);font-size:11px"></div>
+</div>
+<div id="tg" style="margin-bottom:8px"><div class="tgr"><span>구조체</span><button class="tgb on" data-k="s:코핑">코핑</button><button class="tgb on" data-k="s:기둥">기둥</button><button class="tgb on" data-k="s:기초">기초</button><button class="tgb on" data-k="s:받침 콘크리트">받침 콘크리트</button></div><div class="tgr"><span>철근</span><button class="tgb on" data-k="r:코핑">코핑</button><button class="tgb on" data-k="r:기둥">기둥</button><button class="tgb on" data-k="r:기초">기초</button><button class="tgb on" data-k="s:커플러">커플러</button></div></div><div style="margin-bottom:8px"><select id="pier" style="width:100%;padding:6px;margin-bottom:6px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit"><option value="">방향·교각 선택(전체)</option></select><input id="q" list="marks" placeholder="철근 이름 (여러 개는 쉼표·공백: B1 B2 C7) — 방향을 고르면 바로 확대" style="width:100%;padding:6px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit"><datalist id="marks"></datalist><div style="display:flex;gap:8px;align-items:center;margin-top:5px"><label style="cursor:pointer;font-size:12px"><input type="checkbox" id="iso" checked> 찾은 철근만 보기(나머지 숨김)</label><button id="showAll" style="padding:2px 8px;font-size:12px">전체 보기</button></div><div id="qmsg" style="color:var(--mute);margin-top:3px;font-size:12px"></div></div><div id="treeBody" style="color:var(--mute)">model.json 을 불러오는 중…</div></div>
+ <div id="cv"><canvas id="c"></canvas><div id="hint">왼쪽 버튼 회전 · 오른쪽 이동 · 휠 확대 · 철근 클릭 = 선택</div></div>
+ <div class="panel" id="info"><h3>선택한 철근 <span id="selcnt" style="font-weight:400;color:var(--mute)"></span></h3>
+<div style="font-size:12px;color:var(--mute);margin-bottom:6px">클릭 = 하나 선택 · Ctrl(또는 Shift)+클릭 = 추가/빼기 · Shift+드래그 = 사각형 안 모두 선택</div>
+<div id="selsum" style="margin-bottom:6px;font-size:14px;font-weight:600;color:#2f6b45">선택한 철근: 0EA</div>
+<div id="sel" style="color:var(--mute)">3D 화면에서 철근을 클릭하세요.</div>
+<div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:5px">
+<button id="selSamePier" disabled>같은 마크 모두(이 교각)</button><button id="selSameAll" disabled>같은 마크 모두(전 교각)</button>
+<button id="selClear" disabled>선택 해제</button><button id="zoomOne" disabled>🔍 선택 확대</button></div>
+<div style="margin-top:8px;display:none"><button class="pri" id="detail" disabled>선택한 철근 시공상세도 내보내기</button></div>
+<div style="margin-top:6px;display:none"><button class="pri" id="detailFull" disabled>선택한 교각 전체 시공상세도(코핑·기둥)</button></div><div style="margin-top:6px"><button class="pri" id="detailBatch">체크한 교각 시공상세도 만들기<br><span style="font-size:12px;font-weight:400">(전체 철근)</span></button></div><div style="margin-top:6px"><button class="pri" id="detailAll">전체 교각 시공상세도 만들기<br><span style="font-size:12px;font-weight:400">(프로젝트 전부)</span></button></div><div style="margin-top:4px"><span id="batchmsg" style="font-size:12px;color:var(--mute);margin-left:6px"></span></div>
+<div id="msg" style="margin-top:8px;color:var(--mute)"></div></div></div>
+</div>
+<div class="page" id="page_up"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+function diaColor(d,dia){const t=d.dia_colors;if(t){const n=parseFloat(String(dia).replace(/[^0-9.]/g,''))||0;let best=null,bk=-1;for(const k in t){const kn=parseFloat(k);if(kn<=n+1e-9&&kn>bk){bk=kn;best=t[k]}}if(best===null){const ks=Object.keys(t).map(parseFloat).sort((a,b)=>a-b);best=t[String(ks[0])]}return new THREE.Color(best)}return COL[dia]||0xcccccc}
+const COL={S22:0xe64f4f,S25:0x4f78e6,S29:0x3dabc7,H22:0x4fc778,H19:0xc74fc7,H25:0xf0ab3d};
+const CONC={기초:0x788ec7,기둥:0xc77859,코핑:0xc7b359,버림콘크리트:0xa0a0a0,'받침 콘크리트':0xb8b8a0,'커플러':0xffffff};
+const cv=document.getElementById('c');
+const renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true});
+const scene=new THREE.Scene();scene.background=new THREE.Color(getComputedStyle(document.body).backgroundColor);
+const camera=new THREE.PerspectiveCamera(30,1,0.05,4000);camera.position.set(60,60,120);
+const controls=new THREE.OrbitControls(camera,cv);
+scene.add(new THREE.HemisphereLight(0xffffff,0x445566,0.9));
+const dl=new THREE.DirectionalLight(0xffffff,0.8);dl.position.set(50,100,60);scene.add(dl);
+function resize(){const r=cv.parentElement.getBoundingClientRect();renderer.setSize(r.width,r.height,false);camera.aspect=r.width/r.height;camera.updateProjectionMatrix()}
+addEventListener('resize',resize);
+// 좌표축 표시(X·Y·Z): 화면 왼쪽 아래 작은 창. 모델(라이노) 좌표 기준 — X(빨강) = 동쪽, Y(초록) = 북쪽, Z(파랑) = 위. 카메라 회전에 맞춰 같이 돈다.
+const axScene=new THREE.Scene(),axCam=new THREE.PerspectiveCamera(40,1,0.1,20);
+(function(){
+  const defs=[['X',0xe03131,new THREE.Vector3(1,0,0),'동'],['Y',0x2f9e44,new THREE.Vector3(0,0,-1),'북'],['Z',0x1c7ed6,new THREE.Vector3(0,1,0),'위']];
+  defs.forEach(([nm,col,dir,sub])=>{
+    const g=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,0,0),dir.clone().multiplyScalar(1)]);
+    axScene.add(new THREE.Line(g,new THREE.LineBasicMaterial({color:col,linewidth:2})));
+    const cone=new THREE.Mesh(new THREE.ConeGeometry(0.07,0.2,12),new THREE.MeshBasicMaterial({color:col}));
+    cone.position.copy(dir.clone().multiplyScalar(1.0));cone.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dir.clone().normalize());axScene.add(cone);
+    const c=document.createElement('canvas');c.width=128;c.height=64;const x=c.getContext('2d');
+    x.font='bold 40px sans-serif';x.fillStyle='#'+col.toString(16).padStart(6,'0');x.textAlign='center';x.textBaseline='middle';x.fillText(nm,48,32);x.font='24px sans-serif';x.fillText(sub,100,34);
+    const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false}));
+    sp.scale.set(0.9,0.45,1);sp.position.copy(dir.clone().multiplyScalar(1.45));axScene.add(sp);
+  });
+})();
+(function loop(){requestAnimationFrame(loop);controls.update();renderer.render(scene,camera);
+  try{
+    const sz=Math.round(Math.min(150,renderer.domElement.clientHeight*0.28)),dir=camera.position.clone().sub(controls.target).normalize();
+    axCam.position.copy(dir.multiplyScalar(3.4));axCam.up.copy(camera.up);axCam.lookAt(0,0,0);
+    renderer.setScissorTest(true);renderer.setViewport(8,8,sz,sz);renderer.setScissor(8,8,sz,sz);
+    renderer.autoClear=false;renderer.clearDepth();renderer.render(axScene,axCam);renderer.autoClear=true;renderer.setScissorTest(false);
+    const w=renderer.domElement.clientWidth,h=renderer.domElement.clientHeight;renderer.setViewport(0,0,w,h);
+  }catch(e){}
+})();
+
+let DATA=null,groups=new Map(),pickables=[],hl=null,current=null;
+// 튜브: 회전 최소 프레임, 원 6각
+function tubeGeom(p,rad,sides){
+  const n=p.length/3,pts=[];for(let i=0;i<n;i++)pts.push(new THREE.Vector3(p[3*i],p[3*i+1],p[3*i+2]));
+  const T=pts.map((q,i)=>{const a=pts[Math.max(0,i-1)],b=pts[Math.min(n-1,i+1)];return b.clone().sub(a).normalize()});
+  let ref=Math.abs(T[0].y)<0.9?new THREE.Vector3(0,1,0):new THREE.Vector3(1,0,0);
+  let u=new THREE.Vector3().crossVectors(T[0],ref).normalize();
+  const pos=[],idx=[];
+  pts.forEach((q,i)=>{ if(i>0){u.sub(T[i].clone().multiplyScalar(u.dot(T[i]))).normalize()}
+    const v=new THREE.Vector3().crossVectors(T[i],u);
+    for(let s=0;s<sides;s++){const a=2*Math.PI*s/sides;pos.push(q.x+rad*(Math.cos(a)*u.x+Math.sin(a)*v.x),q.y+rad*(Math.cos(a)*u.y+Math.sin(a)*v.y),q.z+rad*(Math.cos(a)*u.z+Math.sin(a)*v.z))}});
+  for(let i=0;i<n-1;i++)for(let s=0;s<sides;s++){const a=i*sides+s,b=i*sides+(s+1)%sides,c=b+sides,d=a+sides;idx.push(a,b,c,a,c,d)}
+  // 끝 마개(cap): 양 끝을 닫는다(사용자 지적 2026-11-13: 철근 끝이 뚫려 보임)
+  if(n>=2){const c0=pos.length/3;pos.push(pts[0].x,pts[0].y,pts[0].z);const c1=c0+1;pos.push(pts[n-1].x,pts[n-1].y,pts[n-1].z);
+    for(let s=0;s<sides;s++){const s2=(s+1)%sides;idx.push(c0,s2,s);idx.push(c1,(n-1)*sides+s,(n-1)*sides+s2)}}
+  return {pos,idx};
+}
+function build(d,keep){try{SEL=[];if(hl){scene.remove(hl);hl=null}}catch(e){}
+  DATA=d;if(!keep){CPL_MODE=d.coupler_mode||'mid'}try{buildSets()}catch(e){}
+  {const m=document.getElementById('modelinfo');if(m)m.textContent='모델 데이터: '+(d.generated||'시각 없음')+' · 철근 '+d.rebars.length.toLocaleString()+'개'}groups.forEach(g=>scene.remove(g.mesh));groups.clear();pickables=[];
+  // 철근: (루트, 부재, 마크) 별 병합 메쉬
+  const by=new Map();
+  d.rebars.forEach((r,i)=>{const k=r.r+'/'+r.mem+'/'+r.m;if(!by.has(k))by.set(k,[]);by.get(k).push(i)});
+  by.forEach((list,k)=>{
+    const pos=[],idx=[],rng=[];let base=0;
+    list.forEach(i=>{const r=d.rebars[i],g=tubeGeom(r.p,r.d/2000,6);const f0=idx.length/3;
+      for(const v of g.pos)pos.push(v);for(const j of g.idx)idx.push(j+base);base+=g.pos.length/3;rng.push([f0,idx.length/3,i])});
+    const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setIndex(idx);geo.computeVertexNormals();
+    const dia=d.rebars[list[0]].dia;const mk0=String(d.rebars[list[0]].m||'');const isCpl=/-C$/.test(mk0)||/^CPL/.test(mk0)||/^커플러/.test(mk0);const mesh=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:isCpl?0xffffff:diaColor(d,dia),roughness:.6,metalness:.1}));
+    mesh.userData={rng,kind:'rebar'};scene.add(mesh);
+    // 선(1픽셀): 철근 지름이 1~3 cm 라 멀리서는 튜브가 안 보이므로 중심선도 같이 그린다. 선택(클릭)은 이 선으로 한다.
+    const lp=[],seg=[];
+    list.forEach(i=>{const p=d.rebars[i].p,s0=lp.length/6;for(let q=0;q+5<p.length;q+=3){lp.push(p[q],p[q+1],p[q+2],p[q+3],p[q+4],p[q+5])}seg.push([s0,lp.length/6,i])});
+    const lg=new THREE.BufferGeometry();lg.setAttribute('position',new THREE.Float32BufferAttribute(lp,3));
+    const line=new THREE.LineSegments(lg,new THREE.LineBasicMaterial({color:isCpl?0xffffff:(COL[dia]||0xcccccc)}));
+    line.userData={seg,kind:'rebarline'};scene.add(line);
+    groups.set(k,{mesh,line,dia});pickables.push(line)});
+  d.concrete.forEach(c=>{
+    const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(c.v,3));geo.setIndex(c.f);geo.computeVertexNormals();
+    const mesh=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:CONC[c.part]||0xaaaaaa,transparent:true,opacity:.28,side:THREE.DoubleSide,depthWrite:false}));
+    const edges=new THREE.LineSegments(new THREE.EdgesGeometry(geo,25),new THREE.LineBasicMaterial({color:CONC[c.part]||0x888888}));
+    // 같은 교각·같은 부분(기초 2개, 기둥 2개, 버림 2개)은 한 그룹으로 묶는다 — 이전에는 같은 이름이 덮어써져 첫 번째 기초·기둥이 끄기·숨기기에 안 걸렸다
+    const key=c.r+'/콘크리트/'+c.part;let G=groups.get(key);
+    if(!G){const grp=new THREE.Group();scene.add(grp);G={mesh:grp,dia:null};groups.set(key,G)}
+    G.mesh.add(mesh);G.mesh.add(edges)});
+  try{buildCouplers()}catch(e){console.error(e)}
+  if(keep){try{applyToggles()}catch(e){}return}
+  // 화면 맞춤
+  const box=new THREE.Box3();groups.forEach(g=>box.expandByObject(g.line||g.mesh));const c=box.getCenter(new THREE.Vector3()),sz=box.getSize(new THREE.Vector3()).length();
+  controls.target.copy(c);camera.position.copy(c).add(new THREE.Vector3(sz*.5,sz*.35,sz*.7));camera.far=sz*10;camera.updateProjectionMatrix();
+  buildTree();fillPier();fillMarks();syncTree();
+}
+// ---- 커플러: 상세도 외형(회전체)을 직경별 외경·체결후 길이에 맞춰 그린다. 배치(중앙·지그재그·없음)는 화면에서 바로 바꾼다(철근 조각 끝 위치만 옮김).
+let CPL_MODE='mid';
+function couplerZ(c,mode){return c.yc+(mode==='zigzag'?DATA.coupler_zigzag_m*(c.par%2===0?1:-1):0)}
+function applyCouplerPositions(mode){
+  const idx=new Map();DATA.rebars.forEach((r,i)=>{idx.set(r.r+'|'+r.m+'|'+r.o,i)});
+  DATA.couplers.forEach(c=>{const ia=idx.get(c.r+'|'+c.m+'|'+c.o+c.a),ib=idx.get(c.r+'|'+c.m+'|'+c.o+c.b);if(ia===undefined||ib===undefined)return;
+    const zm=couplerZ(c,mode),half=mode==='none'?0:c.L/2,pa=DATA.rebars[ia].p,pb=DATA.rebars[ib].p;
+    pa[pa.length-2]=zm-half;pb[1]=zm+half})}
+function buildCouplers(){
+  if(window.cplGroup){scene.remove(window.cplGroup);window.cplGroup=null}
+  const row=document.getElementById('cplrow');
+  if(!DATA.couplers||!DATA.couplers.length){if(row)row.style.display='none';return}
+  if(row){row.style.display='flex';document.getElementById('cplmode').value=CPL_MODE}
+  if(CPL_MODE==='none')return;
+  const prof0=DATA.coupler_profile&&DATA.coupler_profile.length?DATA.coupler_profile:[[0,1],[1,1]],step=Math.max(1,Math.floor(prof0.length/14)),prof=prof0.filter((q,i)=>i%step===0||i===prof0.length-1),S=12;
+  const pos=[],idx=[];let base=0;
+  DATA.couplers.forEach(c=>{const zm=couplerZ(c,CPL_MODE);
+    for(const [t,rho] of prof){const y=zm-c.L/2+t*c.L,r=Math.max(rho,.02)*c.D/2;for(let s=0;s<S;s++){const a=2*Math.PI*s/S;pos.push(c.x+r*Math.cos(a),y,c.z+r*Math.sin(a))}}
+    const n=prof.length;for(let k=0;k<n-1;k++)for(let s=0;s<S;s++){const a=base+k*S+s,b=base+k*S+(s+1)%S;idx.push(a,b,b+S,a,b+S,a+S)}
+    const c0=base+n*S;pos.push(c.x,zm-c.L/2,c.z,c.x,zm+c.L/2,c.z);const o=base+(n-1)*S;
+    for(let s=0;s<S;s++){idx.push(c0,base+(s+1)%S,base+s);idx.push(c0+1,o+s,o+(s+1)%S)}
+    base+=n*S+2});
+  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setIndex(idx);geo.computeVertexNormals();
+  const mesh=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:0xffffff,roughness:.5,metalness:.3,side:THREE.DoubleSide}));
+  const grp=new THREE.Group();grp.add(mesh);scene.add(grp);window.cplGroup=grp;grp.visible=TG['s:커플러']!==false}
+function setCouplerMode(mode){
+  CPL_MODE=mode;applyCouplerPositions(mode);build(DATA,true);
+  const m=document.getElementById('cplmsg');if(m)m.textContent='저장 중…';
+  fetch('/api/coupler-mode',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mode})}).then(r=>r.json()).then(j=>{if(m)m.textContent=j.ok?'적용·저장됨(다시 만들 때도 같은 값)':'저장 실패'}).catch(()=>{if(m)m.textContent='화면에는 적용(저장 실패)'})}
+document.getElementById('cplmode').onchange=e=>setCouplerMode(e.target.value);
+// 트리: 루트 > (콘크리트 | 부재) > 마크
+function buildTree(){
+  const root={};
+  groups.forEach((g,k)=>{const [r,m,mk]=k.split('/');((root[r]??={})[m]??={})[mk]=k});
+  const body=document.getElementById('treeBody');body.innerHTML='';
+  const setVis=(keys,v)=>keys.forEach(k=>{const g=groups.get(k);g.mesh.visible=v;if(g.line)g.line.visible=v});
+  function node(label,keys,child,col){
+    const wrap=document.createElement('div'),row=document.createElement('div');row.className='row';if(!child&&keys.length===1)wrap.dataset.key=keys[0];
+    const tw=document.createElement('span');tw.className='tw';tw.textContent=child?'▸':'';
+    const cb=document.createElement('input');cb.type='checkbox';cb.checked=true;
+    const lb=document.createElement('label');lb.innerHTML=(col!=null?'<span class="sw" style="background:#'+col.toString(16).padStart(6,'0')+'"></span>':'')+label;
+    lb.prepend(cb);row.append(tw,lb);wrap.append(row);
+    cb.onchange=()=>{setVis(keys,cb.checked);if(child)child.querySelectorAll('input').forEach(i=>i.checked=cb.checked)};
+    if(child){child.classList.add('kids','hidden');wrap.append(child);tw.onclick=()=>{child.classList.toggle('hidden');tw.textContent=child.classList.contains('hidden')?'▸':'▾'}}
+    return wrap}
+  Object.keys(root).sort((a,b)=>a.localeCompare(b,undefined,{numeric:true})).forEach(r=>{
+    const memDiv=document.createElement('div'),allKeys=[];
+    Object.keys(root[r]).sort().forEach(m=>{
+      const mkDiv=document.createElement('div'),mkKeys=[];
+      Object.keys(root[r][m]).sort((a,b)=>a.localeCompare(b,undefined,{numeric:true})).forEach(mk=>{const k=root[r][m][mk];mkKeys.push(k);allKeys.push(k);
+        const g=groups.get(k);const n=g.mesh.userData.rng?g.mesh.userData.rng.length:'';mkDiv.append(node(mk+(n?' ×'+n:''),[k],null,g.dia?COL[g.dia]:CONC[mk]))});
+      memDiv.append(node(m,mkKeys,mkDiv))});
+    const nd=node(r,allKeys,memDiv);const fb=document.createElement('button');fb.textContent='보기';fb.style.cssText='padding:1px 6px;font-size:11px';
+    fb.onclick=e=>{e.stopPropagation();const bx=new THREE.Box3();allKeys.forEach(k=>{const g=groups.get(k);bx.expandByObject(g.line||g.mesh)});const c=bx.getCenter(new THREE.Vector3()),z=bx.getSize(new THREE.Vector3()).length();controls.target.copy(c);camera.position.copy(c).add(new THREE.Vector3(z*.6,z*.4,z*.9));camera.updateProjectionMatrix()};
+    nd.firstChild.append(fb);body.append(nd)});
+}
+let hlAll=null;
+function findRebars(q){
+  q=q.trim().toLowerCase();if(!q||!DATA)return [];
+  const pr=document.getElementById('pier').value;
+  const toks=q.split(/[\s,]+/).filter(Boolean);
+  const names=new Set(DATA.rebars.map(r=>r.m.toLowerCase()));
+  const mk=toks.filter(t=>names.has(t)),other=toks.filter(t=>!names.has(t));
+  return DATA.rebars.map((r,i)=>[r,i]).filter(([r])=>{
+    if(pr&&r.r!==pr)return false;
+    if(mk.length&&!mk.includes(r.m.toLowerCase()))return false;
+    const hay=(r.r+' '+r.m+' '+r.mem+' '+r.id+' '+r.dia).toLowerCase();
+    return other.every(t=>r.r.toLowerCase()===t||hay.includes(t));
+  }).map(x=>x[1]);
+}
+function zoomTo(idx){
+  if(hlAll){scene.remove(hlAll);hlAll=null}
+  if(!idx.length)return;
+  const pos=[],bx=new THREE.Box3();
+  idx.forEach(i=>{const p=DATA.rebars[i].p;for(let q=0;q+5<p.length;q+=3){pos.push(p[q],p[q+1],p[q+2],p[q+3],p[q+4],p[q+5])}
+    for(let q=0;q+2<p.length;q+=3)bx.expandByPoint(new THREE.Vector3(p[q],p[q+1],p[q+2]))});
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+  hlAll=new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:0xffd43b}));hlAll.renderOrder=10;hlAll.material.depthTest=false;scene.add(hlAll);
+  const c=bx.getCenter(new THREE.Vector3()),sz=Math.max(bx.getSize(new THREE.Vector3()).length(),1.5);
+  controls.target.copy(c);camera.position.copy(c).add(new THREE.Vector3(sz*.8,sz*.55,sz*1.1));camera.near=Math.max(sz/500,0.02);camera.updateProjectionMatrix();
+  select(idx[0]);
+}
+document.querySelectorAll('a.dl').forEach(a=>a.addEventListener('click',()=>{a.classList.add('busy');const m=document.getElementById('dlmsg');m.textContent='엑셀을 만드는 중… (이미지 포함, 수십 초 걸릴 수 있음)';setTimeout(()=>{a.classList.remove('busy');m.textContent='내려받기가 시작되지 않으면 서버(app_server.py)가 켜져 있는지 확인하세요'},20000)}));
+let qState={q:'',k:-1};
+document.getElementById('q').addEventListener('keydown',e=>{if(e.key==='Enter'&&DATA)runSearch(e.target.value.trim(),true)});
+function setGroupVisible(g,v){g.mesh.visible=v;if(g.line)g.line.visible=v}
+function syncTree(){
+  const leaf=new Map();groups.forEach((g,k)=>leaf.set(k,g.mesh.visible));
+  // 말단(마크) 체크박스: 라벨 텍스트로 찾지 않고 DOM 순서(생성 순서)와 같은 키 목록을 사용
+  const body=document.getElementById('treeBody');
+  (function walk(el){
+    const kids=el.querySelectorAll(':scope > div');let any=false,all=true,n=0;
+    kids.forEach(w=>{const row=w.firstChild,cb=row&&row.querySelector('input');const sub=w.querySelector(':scope > .kids');
+      if(sub){const st=walk(sub);cb.checked=st.any;cb.indeterminate=st.any&&!st.all;any=any||st.any;all=all&&st.all}
+      else if(cb&&w.dataset.key){const v=leaf.get(w.dataset.key);cb.checked=v;any=any||v;all=all&&v}n++});
+    return {any,all};
+  })(body);
+}
+function isolate(root,marks){
+  groups.forEach((g,k)=>{const [r,m,mk]=k.split('/');setGroupVisible(g,r===root&&(m==='콘크리트'||marks.has(mk)))});
+  syncTree();
+}
+function showAll(){Object.keys(TG).forEach(k=>TG[k]=true);groups.forEach(g=>setGroupVisible(g,true));zoomTo([]);document.querySelectorAll('.tgb').forEach(b=>b.classList.add('on'));syncTree();document.getElementById('qmsg').textContent=''}
+document.getElementById('showAll').onclick=showAll;
+document.getElementById('zoomOne').onclick=()=>{
+  if(!current)return;const p=current.p,bx=new THREE.Box3();
+  for(let q=0;q+2<p.length;q+=3)bx.expandByPoint(new THREE.Vector3(p[q],p[q+1],p[q+2]));
+  const c=bx.getCenter(new THREE.Vector3()),sz=Math.max(bx.getSize(new THREE.Vector3()).length(),0.6);
+  controls.target.copy(c);camera.position.copy(c).add(new THREE.Vector3(sz*.7,sz*.5,sz*.9));camera.near=Math.max(sz/500,0.01);camera.updateProjectionMatrix();
+};
+function runSearch(q,cycle){
+  const idx=findRebars(q),msg=document.getElementById('qmsg');
+  if(!idx.length){msg.textContent=q?'찾는 철근이 없습니다(철근 이름 예: C27, B7, P5)':'';if(!q)zoomTo([]);return}
+  const roots=[...new Set(idx.map(i=>DATA.rebars[i].r))];
+  qState.k=(q===qState.q&&cycle)?(qState.k+1)%roots.length:0;qState.q=q;
+  const root=roots[qState.k],mine=idx.filter(i=>DATA.rebars[i].r===root);
+  msg.textContent=root+' — '+[...new Set(mine.map(i=>DATA.rebars[i].m))].join(', ')+' '+mine.length+'개 확대'+(roots.length>1?' ('+(qState.k+1)+'/'+roots.length+' 교각, Enter 를 다시 누르면 다음 교각)':'');
+  zoomTo(mine);
+  if(document.getElementById('iso').checked)isolate(root,new Set(mine.map(i=>DATA.rebars[i].m)));
+}
+function frameRoot(root){
+  const bx=new THREE.Box3();groups.forEach((g,k)=>{if(k.split('/')[0]===root)bx.expandByObject(g.line||g.mesh)});
+  if(bx.isEmpty())return;const c=bx.getCenter(new THREE.Vector3()),z=bx.getSize(new THREE.Vector3()).length();
+  controls.target.copy(c);camera.position.copy(c).add(new THREE.Vector3(z*.6,z*.4,z*.9));camera.near=Math.max(z/2000,0.05);camera.updateProjectionMatrix();
+}
+function fillPier(){const sel=document.getElementById('pier');sel.innerHTML='<option value="">방향·교각 선택(전체)</option>'+[...DATA.roots].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true})).map(r=>'<option value="'+r+'">'+r+'</option>').join('')}
+document.getElementById('pier').addEventListener('change',e=>{
+  const root=e.target.value;zoomTo([]);qState={q:'',k:-1};
+  document.getElementById('qmsg').textContent=root?root+' 선택 — 철근 이름(예: C27)만 입력하면 바로 확대됩니다':'';
+  if(root)frameRoot(root);
+  fillMarks();const q=document.getElementById('q');q.value='';q.focus();
+});
+document.getElementById('q').addEventListener('input',e=>{
+  const toks=e.target.value.trim().toLowerCase().split(/[\s,]+/).filter(Boolean);if(!toks.length||!DATA)return;
+  const pr=document.getElementById('pier').value;
+  const names=new Set(DATA.rebars.filter(r=>!pr||r.r===pr).map(r=>r.m.toLowerCase()));
+  if(toks.every(t=>names.has(t)))runSearch(e.target.value,false);
+});
+function fillMarks(){const pr=document.getElementById('pier').value;const s=new Set();DATA.rebars.forEach(r=>{if(!pr||r.r===pr)s.add(r.m)});document.getElementById('marks').innerHTML=[...s].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true})).map(m=>'<option value="'+m+'">').join('')}
+const TG={'s:코핑':true,'s:기둥':true,'s:기초':true,'s:받침 콘크리트':true,'s:커플러':true,'r:코핑':true,'r:기둥':true,'r:기초':true};
+function applyToggles(){
+  groups.forEach((g,k)=>{const [r,m,mk]=k.split('/');
+    let on;if(m==='콘크리트')on=TG['s:'+(mk==='버림콘크리트'?'기초':mk)]!==false;else if(/-C$/.test(mk||'')||/^CPL/.test(mk||''))on=TG['s:커플러']!==false&&TG['r:'+m]!==false;else on=TG['r:'+m]!==false;
+    setGroupVisible(g,on)});
+  if(window.cplGroup)window.cplGroup.visible=TG['s:커플러']!==false;
+  document.querySelectorAll('.tgb').forEach(b=>b.classList.toggle('on',TG[b.dataset.k]!==false));
+  syncTree();
+}
+document.querySelectorAll('.tgb').forEach(b=>b.onclick=()=>{TG[b.dataset.k]=!(TG[b.dataset.k]!==false);applyToggles()});
+// 선택(여러 개): 클릭 = 하나, Ctrl/Shift+클릭 = 추가·빼기, Shift+드래그 = 사각형 안 모두
+const ray=new THREE.Raycaster();let down=null,SEL=[],boxEl=null,SETS=new Map();
+// J(겹침 이음)로 이어진 철근은 조각(-s1, -s2 …)이 모여 한 세트 = 1EA. 세트 키 = 교각|부재|마크|발생번호(조각 번호 뗀 것)
+function skey(i){const r=DATA.rebars[i];return r.r+'|'+r.mem+'|'+r.m+'|'+String(r.o).replace(/-s\d+$/,'').replace(/(?<=\d)[a-z]$/,'')}
+function buildSets(){SETS=new Map();DATA.rebars.forEach((r,i)=>{const k=skey(i);if(!SETS.has(k))SETS.set(k,[]);SETS.get(k).push(i)})}
+const setOf=i=>SETS.get(skey(i))||[i];
+const eaOf=list=>new Set(list.map(skey)).size;
+const selSet=()=>new Set(SEL);
+function renderSel(){
+  if(hl){scene.remove(hl);hl.geometry.dispose();hl=null}
+  const cnt=document.getElementById('selcnt');
+  const ids=['detail','detailFull','zoomOne','selSamePier','selSameAll','selClear'];
+  if(!SEL.length){const ss0=document.getElementById('selsum');if(ss0)ss0.textContent='선택한 철근: 0EA';document.getElementById('detail').textContent='선택한 철근 시공상세도 내보내기';document.getElementById('selSamePier').textContent='같은 마크 모두(이 교각)';document.getElementById('selSameAll').textContent='같은 마크 모두(전 교각)';current=null;document.getElementById('sel').innerHTML='3D 화면에서 철근을 클릭하세요.';cnt.textContent='';ids.forEach(id=>document.getElementById(id).disabled=true);return}
+  const pos=[],idx=[];let off=0;
+  SEL.slice(0,4000).forEach(i=>{const r=DATA.rebars[i];const g=tubeGeom(r.p,r.d/2000*1.6,8);for(let k=0;k<g.pos.length;k++)pos.push(g.pos[k]);for(let k=0;k<g.idx.length;k++)idx.push(g.idx[k]+off);off+=g.pos.length/3});
+  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setIndex(idx);geo.computeVertexNormals();
+  hl=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:0xffd43b}));scene.add(hl);
+  current=DATA.rebars[SEL[SEL.length-1]];
+  const NEA=eaOf(SEL);cnt.textContent='('+NEA.toLocaleString()+'EA)';
+  {const marks=new Set(SEL.map(i=>DATA.rebars[i].r+':'+DATA.rebars[i].m)),piers=new Set(SEL.map(i=>DATA.rebars[i].r));
+   document.getElementById('selsum').textContent='선택한 철근: '+NEA.toLocaleString()+'EA (마크 '+marks.size+'종 · 교각 '+piers.size+'개)';
+   document.getElementById('detail').textContent='선택한 철근 시공상세도 내보내기 ('+NEA.toLocaleString()+'EA)';
+   const kp=new Set(SEL.map(i=>DATA.rebars[i].r+'|'+DATA.rebars[i].m)),km=new Set(SEL.map(i=>DATA.rebars[i].m)),st=new Set(SEL.map(skey));const tpS=new Set(),taS=new Set(),spS=new Set(),saS=new Set();
+   DATA.rebars.forEach((r,i)=>{const k=skey(i),a=kp.has(r.r+'|'+r.m),b=km.has(r.m);if(a){tpS.add(k);if(st.has(k))spS.add(k)}if(b){taS.add(k);if(st.has(k))saS.add(k)}});
+   const tp=tpS.size,ta=taS.size,sp=spS.size,sa=saS.size;
+   document.getElementById('selSamePier').textContent='같은 마크 모두(이 교각) — 선택 '+sp.toLocaleString()+'EA / 전체 '+tp.toLocaleString()+'EA';
+   document.getElementById('selSameAll').textContent='같은 마크 모두(전 교각) — 선택 '+sa.toLocaleString()+'EA / 전체 '+ta.toLocaleString()+'EA'}
+  if(SEL.length===1){const r=current;document.getElementById('sel').innerHTML='<table><tr><td>교각</td><td>'+r.r+'</td></tr><tr><td>부재</td><td>'+r.mem+'</td></tr><tr><td>마크</td><td><b>'+r.m+'</b> (발생 '+r.o+')</td></tr><tr><td>직경</td><td>'+r.dia+'</td></tr><tr><td>길이</td><td>'+Math.round(r.len).toLocaleString()+' mm</td></tr><tr><td>번호</td><td style="word-break:break-all">'+r.id+'</td></tr></table>'}
+  else{const by=new Map();SEL.forEach(i=>{const r=DATA.rebars[i],k=r.r+'|'+r.mem+'|'+r.m+'|'+r.dia;const o=by.get(k)||{r:r.r,mem:r.mem,m:r.m,dia:r.dia,n:0,len:0,ks:new Set()};o.ks.add(skey(i));o.n=o.ks.size;o.len+=r.len;by.set(k,o)});
+    document.getElementById('sel').innerHTML='<table><tr><th>교각</th><th>부재</th><th>마크</th><th>직경</th><th>본수</th><th>총길이(m)</th></tr>'+[...by.values()].map(o=>'<tr><td>'+o.r+'</td><td>'+o.mem+'</td><td><b>'+o.m+'</b></td><td>'+o.dia+'</td><td>'+o.n+'</td><td>'+(o.len/1000).toFixed(1)+'</td></tr>').join('')+'</table>'}
+  ids.forEach(id=>document.getElementById(id).disabled=false);document.getElementById('msg').textContent='';
+}
+function select(i,add){const grp=setOf(i);if(add){const has=SEL.indexOf(i)>=0;if(has)SEL=SEL.filter(x=>grp.indexOf(x)<0);else grp.forEach(x=>{if(SEL.indexOf(x)<0)SEL.push(x)})}else SEL=grp.slice();renderSel()}
+function pickAt(e){
+  const r=cv.getBoundingClientRect();ray.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1),camera);
+  ray.params.Line.threshold=0.12;
+  const hits=ray.intersectObjects(pickables.filter(m=>m.visible),false);if(!hits.length)return;const isC=h=>{const sg=h.object.userData.seg,si=Math.floor(h.index/2),f=sg&&sg.find(x=>si>=x[0]&&si<x[1]);const mk=f?String(DATA.rebars[f[2]].m||''):'';return /-C$/.test(mk)||/^CPL/.test(mk)};const hit=hits.find(h=>isC(h)&&h.distance<=hits[0].distance*1.02+0.5)||hits[0];
+  const si=Math.floor(hit.index/2),sg=hit.object.userData.seg;const f=sg.find(x=>si>=x[0]&&si<x[1]);if(f)select(f[2],e.ctrlKey||e.shiftKey||e.metaKey)}
+function boxSelect(x0,y0,x1,y1){
+  const r=cv.getBoundingClientRect(),X0=Math.min(x0,x1),X1=Math.max(x0,x1),Y0=Math.min(y0,y1),Y1=Math.max(y0,y1),v=new THREE.Vector3(),set=selSet();let add=0;
+  camera.updateMatrixWorld();
+  pickables.filter(m=>m.visible).forEach(m=>{(m.userData.seg||[]).forEach(sg=>{const i=sg[2];if(set.has(i))return;const p=DATA.rebars[i].p;
+    for(let q=0;q+2<p.length;q+=9){v.set(p[q],p[q+1],p[q+2]).project(camera);if(v.z>1)continue;const sx=(v.x+1)/2*r.width+r.left,sy=(1-v.y)/2*r.height+r.top;if(sx>=X0&&sx<=X1&&sy>=Y0&&sy<=Y1){setOf(i).forEach(x=>{if(!set.has(x)){set.add(x);SEL.push(x)}});add++;break}}})});
+  renderSel();document.getElementById('msg').textContent='사각형 안 철근 '+add.toLocaleString()+'EA 추가(보이는 철근만)';
+}
+cv.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY,e.shiftKey];if(e.shiftKey&&e.button===0){controls.enabled=false;boxEl=document.createElement('div');boxEl.style.cssText='position:fixed;border:1.5px dashed #2f9e44;background:rgba(47,158,68,.12);pointer-events:none;z-index:15;left:'+e.clientX+'px;top:'+e.clientY+'px;width:0;height:0';document.body.appendChild(boxEl)}});
+cv.addEventListener('pointermove',e=>{if(boxEl&&down){boxEl.style.left=Math.min(e.clientX,down[0])+'px';boxEl.style.top=Math.min(e.clientY,down[1])+'px';boxEl.style.width=Math.abs(e.clientX-down[0])+'px';boxEl.style.height=Math.abs(e.clientY-down[1])+'px'}});
+cv.addEventListener('pointerup',e=>{
+  if(boxEl){boxEl.remove();boxEl=null;controls.enabled=true}
+  if(!down)return;const d=Math.hypot(e.clientX-down[0],e.clientY-down[1]);
+  if(down[2]&&d>6){boxSelect(down[0],down[1],e.clientX,e.clientY);down=null;return}
+  if(d>4){down=null;return}
+  down=null;pickAt(e)});
+document.getElementById('selClear').onclick=()=>{SEL=[];renderSel()};
+function selectSame(allPiers){const keys=new Set(SEL.map(i=>{const r=DATA.rebars[i];return (allPiers?'':r.r+'|')+r.m}));const set=selSet();let n=0;
+  DATA.rebars.forEach((r,i)=>{if(set.has(i))return;if(keys.has((allPiers?'':r.r+'|')+r.m)){SEL.push(i);n++}});renderSel();document.getElementById('msg').textContent='같은 마크 '+eaOf(SEL).toLocaleString()+'EA 선택(J 이음 조각은 한 세트로 셈)'+(allPiers?'(전 교각)':'(이 교각)')}
+document.getElementById('selSamePier').onclick=()=>selectSame(false);
+document.getElementById('selSameAll').onclick=()=>selectSame(true);
+document.getElementById('zoomOne').onclick=()=>{
+  if(!SEL.length)return;const bx=new THREE.Box3();
+  SEL.forEach(i=>{const p=DATA.rebars[i].p;for(let q=0;q+2<p.length;q+=3)bx.expandByPoint(new THREE.Vector3(p[q],p[q+1],p[q+2]))});
+  const c=bx.getCenter(new THREE.Vector3()),sz=Math.max(bx.getSize(new THREE.Vector3()).length(),0.6);
+  controls.target.copy(c);camera.position.copy(c).add(new THREE.Vector3(sz*.7,sz*.5,sz*.9));camera.near=Math.max(sz/500,0.01);camera.updateProjectionMatrix()};
+// 시공상세도 내보내기: 선택한 철근의 (교각, 마크)마다 시공상세도 dxf 를 서버가 만든다(마크 전체를 한 장으로). 요청 목록은 서버 폴더에도 저장.
+// 왼쪽 목록에서 체크된 교각만(전부 체크돼 있으면 전체). 교각 이름은 목록 줄의 글자 조각과 DATA.roots 를 맞춰 찾는다.
+function checkedPiers(){const roots=new Set((DATA&&DATA.roots)||[]);const out=[];
+  document.querySelectorAll('#treeBody > div').forEach(w=>{const row=w.firstChild,cb=row&&row.querySelector&&row.querySelector('input'),lb=row&&row.querySelector&&row.querySelector('label');
+    if(!cb||!cb.checked||!lb)return;const nm=(lb.textContent||'').trim();if(roots.has(nm)&&out.indexOf(nm)<0)out.push(nm)});return out}
+function runBatch(piers,all){const b1=document.getElementById('detailBatch'),b2=document.getElementById('detailAll'),m=document.getElementById('batchmsg');
+  const n=piers.length;
+  if(!confirm((all?'이 프로젝트의 전체 교각 '+n+'개':'체크한 교각 '+n+'개('+piers.join(', ')+')')+'의 시공상세도를 전체 철근 기준으로 만듭니다 — 약 '+Math.max(1,Math.ceil(n/2))*10+'분. 계속할까요?'))return;
+  b1.disabled=b2.disabled=true;m.textContent='시작하는 중…';
+  fetch('/api/detail-batch',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({piers:piers})}).then(r=>r.ok?r.json():r.text().then(t=>{throw t})).then(j=>{
+    const tick=()=>fetch('/api/detail-batch/status').then(r=>r.json()).then(s=>{m.innerHTML=s.done+'/'+s.total+' 교각 · 실패 '+s.fail+'건 · '+s.seconds+'초'+(s.state==='done'?' — <b>완료</b> <a href="#" data-p="'+s.outdir.replace(/"/g,'&quot;')+'" onclick="openFolder(this.dataset.p);return false">저장 폴더 열기</a>':'');
+      if(s.state==='done'){b1.disabled=b2.disabled=false}else setTimeout(tick,4000)});tick()}).catch(e=>{b1.disabled=b2.disabled=false;m.textContent='실패: '+e})}
+document.getElementById('detailBatch').onclick=()=>{const sel=checkedPiers();if(!sel.length){alert('왼쪽 목록에서 시공상세도를 만들 교각을 체크해 주세요.');return}runBatch(sel,false)};
+document.getElementById('detailAll').onclick=()=>{const all=((DATA&&DATA.roots)||[]).slice();if(!all.length){alert('이 프로젝트에 교각 모델이 없습니다.');return}runBatch(all,true)};
+document.getElementById('detailFull').onclick=()=>{if(!SEL.length)return;
+  const piers=[...new Set(SEL.map(i=>DATA.rebars[i].r))];
+  const msg=document.getElementById('msg'),btn=document.getElementById('detailFull');btn.disabled=true;
+  msg.innerHTML='전체 시공상세도 만드는 중… ('+piers.length+'개 교각, 교각마다 1분쯤 걸립니다)';
+  fetch('/api/detail-full',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({piers})}).then(r=>r.json()).then(j=>{btn.disabled=false;
+    if(!j.ok){msg.textContent=j.error||'생성 실패';return}
+    msg.innerHTML='<b>전체 시공상세도 결과</b> (저장 폴더: <a href="#" onclick="openFolder(this.dataset.p);return false" data-p="'+j.outdir.replace(/"/g,'&quot;')+'">'+j.outdir+'</a> ← 누르면 폴더가 열립니다)<br>'+j.results.map(x=>x.ok?('✔ '+x.pier+' — '+x.files.map(f=>'<a href="/api/detail-file?path='+encodeURIComponent(f)+'" download>'+f.split(/[\/]/).pop()+'</a>').join(' · ')):('✖ '+x.pier+' — '+(x.msg||'실패'))).join('<br>')}).catch(e=>{btn.disabled=false;msg.textContent='실패('+e+')'})};
+document.getElementById('detail').onclick=()=>{if(!SEL.length)return;
+  const list=SEL.map(i=>{const r=DATA.rebars[i];return {id:r.id,pier:r.r,member:r.mem,mark:r.m,occurrence:r.o,dia:r.dia,length_mm:Math.round(r.len)}});
+  const body={count:list.length,marks:[...new Set(list.map(x=>x.pier+':'+x.mark))],rebars:list};
+  const msg=document.getElementById('msg'),btn=document.getElementById('detail');btn.disabled=true;
+  msg.innerHTML='시공상세도 dxf 만드는 중… ('+body.marks.length+'장, 한 장에 1~3분 걸립니다)';
+  dispatchEvent(new CustomEvent('make-detail',{detail:body}));
+  fetch('/api/detail-build',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).then(r=>r.json()).then(j=>{btn.disabled=false;
+    if(!j.ok){msg.textContent=j.error||'생성 실패';return}
+    msg.innerHTML='<b>시공상세도 결과</b> (저장 폴더: <a href="#" onclick="openFolder(this.dataset.p);return false" data-p="'+j.outdir.replace(/"/g,'&quot;')+'">'+j.outdir+'</a> ← 누르면 폴더가 열립니다)<br>'+j.results.map(x=>x.ok?('✔ '+x.pier+' '+x.mark+' — <a href="/api/detail-file?path='+encodeURIComponent(x.file)+'" download>dxf 내려받기</a>'):('✖ '+x.pier+' '+x.mark+' — '+x.msg)).join('<br>')}).catch(e=>{btn.disabled=false;msg.textContent='시공상세도 생성 요청 실패('+e+')'})};
+
+function openFolder(p){fetch('/api/open-folder',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({path:p})}).then(r=>r.json()).then(j=>{if(!j.ok)alert(j.error||'폴더를 열지 못했습니다')})}
+// ---- 탭 + 엑셀 올리기(받기)
+function showTab(t){
+  document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+  document.getElementById('app').style.display=(t==='view')?'grid':'none';
+  document.getElementById('page_up').classList.toggle('show',t==='up');
+  if(t==='view')resize();
+  if(t==='up')loadUpload();
+}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>showTab(b.dataset.t));
+function how(d,item){d=(d||'').trim();if(!d)return '-';if((item||'').indexOf('커플러')>=0)return '<span style="color:#2f6b45">화면에 바로 반영(다시 만들 필요 없음)</span>';if(/^ok/i.test(d))return '확인(현재 유지)';if(d.includes('만들지 않음')||d.includes('제외'))return '자동 반영: 모델에서 뺌';return '<span style="color:#a15c00">수정 지시 대기(규칙으로 옮겨야 적용)</span>'}
+function renderDecisions(kind,res){
+  const box=document.getElementById('res_'+kind);
+  if(!res||!res.total){box.innerHTML='<p style="color:var(--mute)">아직 올린 엑셀이 없습니다.</p>';return}
+  let h='<p><b>'+(res.file||'')+'</b> <span style="color:var(--mute)">('+res.time+')</span> — 결정 <span class="badge">'+res.decided+'</span> / 전체 '+res.total+'건</p>';
+  res.sheets.forEach(sh=>{h+='<h3 style="color:#2f6b45;margin:14px 0 4px">'+sh.name+'</h3><table><tr><th>번호</th><th>항목</th><th>사용자 결정</th><th>반영 방식</th></tr>'+
+    sh.rows.map(r=>'<tr><td>'+r.id+'</td><td>'+r.item+'</td><td>'+(r.decision?('<span class="badge">'+r.decision.replace(/\n/g,'<br>')+'</span>'):'<span class="badge no">미결정</span>')+'</td><td>'+how(r.decision,r.item)+'</td></tr>').join('')+'</table>'});
+  h+='<p style="color:var(--mute);margin-top:14px">받은 결정은 프로젝트의 05 결정필요/결정 폴더에 저장되었습니다. <b>OK</b> 는 확인만, <b>만들지 않음/제외</b> 는 자동 반영, 그 밖의 글은 수정 지시로 저장됩니다.</p><p><button id="ap_'+kind+'" style="background:var(--acc);font-weight:700">결정 반영하여 다시 만들기</button> <span id="apm_'+kind+'" style="color:var(--mute)"></span></p>';
+  box.innerHTML=h;
+  const ab=document.getElementById('ap_'+kind);if(ab)ab.onclick=()=>applyAndRun(kind);
+}
+
+function applyCouplerFromDecisions(d){
+  try{(d.sheets||[]).forEach(sh=>(sh.rows||[]).forEach(r=>{
+    if((r.item||'').indexOf('커플러')<0||!(r.decision||'').trim())return;
+    const t=r.decision,mode=t.indexOf('지그재그')>=0?'zigzag':((t.indexOf('넣지')>=0||t.indexOf('없음')>=0)?'none':'mid');
+    const m=document.getElementById('dlmsg');
+    if(DATA&&DATA.couplers&&DATA.couplers.length){if(mode!==CPL_MODE){setCouplerMode(mode)}if(m)m.textContent='커플러 배치를 "'+t+'" 로 화면에 바로 반영했습니다(다시 만들 필요 없음)'}
+    else if(m)m.textContent='커플러 배치 "'+t+'" 는 이 모델에 커플러가 없어 다시 만들어야 합니다'}))}catch(e){console.error(e)}}
+function loadDecisions(kind){fetch('/api/decisions/'+kind).then(r=>r.json()).then(d=>renderDecisions(kind,d)).catch(()=>{})}
+function buildUploadPage(id,kind,title,desc,dlhref){
+  const el=document.getElementById(id);
+  el.innerHTML='<h2>'+title+'</h2><p style="max-width:760px">'+desc+'</p><p><a class="dl" style="display:inline-block" href="'+dlhref+'" download>⬇ 이 검토 엑셀 내려받기</a></p><p><input type="file" id="f_'+kind+'" accept=".xlsx"> <button id="u_'+kind+'" style="background:var(--acc);font-weight:700">올리기</button> <span id="m_'+kind+'" style="color:var(--mute)"></span></p><div id="res_'+kind+'"></div>';
+  document.getElementById('u_'+kind).onclick=()=>{
+    const f=document.getElementById('f_'+kind).files[0],m=document.getElementById('m_'+kind);
+    if(!f){m.textContent='엑셀 파일(.xlsx)을 먼저 선택하세요';return}
+    const fd=new FormData();fd.append('file',f);m.textContent='올리는 중…';
+    fetch('/api/import/'+kind,{method:'POST',body:fd}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{m.textContent='올렸습니다';renderDecisions(kind,d)}).catch(e=>{m.textContent='올리기 실패('+e.message+') — 서버(app_server.py)가 켜져 있는지, 엑셀에 \'사용자 결정\' 열이 있는지 확인하세요'});
+  };
+}
+
+
+// ---- 도면 올리기 탭
+function upPage(){
+  const el=document.getElementById('page_up');
+  el.innerHTML='<h2>도면 올리기</h2><p style="max-width:780px">CAD(EG-BIM)에서 <b>AutoCAD 2007 ASCII dxf</b>로 저장한 도면을 올려 주세요. 교각도(재료표·정면도·단면도), 교량받침배치도(받침 좌표표)를 함께 올리면 철근 모델을 만들고 실제 좌표에 배치합니다. 철근 번호 풍선의 속성(번호·직경)이 남아 있어야 하므로 라이노 변환본은 쓸 수 없습니다.</p>'+
+  '<p>프로젝트 <select id="prj" style="padding:5px"></select> &nbsp; 새 프로젝트 <input id="newprj" placeholder="이름" style="padding:5px;width:140px"> <button id="mkprj" style="background:var(--acc);font-weight:700">만들기</button></p>'+
+  '<p><input type="file" id="dxfs" accept=".dxf" multiple> <button id="updxf" style="background:var(--acc);font-weight:700">올리기</button> <span id="upmsg" style="color:var(--mute)"></span></p>'+
+  '<div id="filelist"></div>'+
+  '<p style="margin-top:14px">형식 해석 <select id="std" style="padding:5px" title="자동 = 도면 안 내용(철근 형상 아이콘·표제란)으로 판별. 수동 선택은 문제를 찾을 때만 쓰세요"></select> <button id="runbtn" style="background:var(--acc);font-weight:700">분석 시작</button> <button id="modelbtn" style="background:var(--acc);font-weight:700">모델 생성</button> <span id="runmsg" style="color:var(--mute)"></span></p>'+
+  '<div style="margin-top:8px;height:22px;background:#dcebdc;border-radius:11px;overflow:hidden;max-width:520px"><div id="runbarfill" style="height:100%;width:0%;background:var(--acc);transition:width .4s;color:#fff;font-size:13px;font-weight:700;line-height:22px;text-align:right;padding-right:8px;box-sizing:border-box;white-space:nowrap"></div></div>'+
+  '<pre id="runlog" style="background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px;max-height:320px;overflow:auto;font-size:12px;white-space:pre-wrap"></pre>';
+  document.getElementById('mkprj').onclick=()=>{const n=document.getElementById('newprj').value.trim();if(!n)return;
+    fetch('/api/projects',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:n})}).then(r=>r.json()).then(()=>{document.getElementById('newprj').value='';loadUpload()})};
+  document.getElementById('prj').onchange=e=>fetch('/api/select',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:e.target.value})}).then(()=>{loadUpload();reloadModel()});
+  document.getElementById('updxf').onclick=()=>{
+    const fs=document.getElementById('dxfs').files,m=document.getElementById('upmsg');if(!fs.length){m.textContent='dxf 파일을 선택하세요';return}
+    const fd=new FormData();for(const f of fs)fd.append('files',f);m.textContent='올리는 중…';
+    fetch('/api/upload',{method:'POST',body:fd}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(()=>{m.textContent='올렸습니다';loadUpload()}).catch(e=>m.textContent='올리기 실패('+e.message+')')};
+  const startRun=(mode)=>{
+    const m=document.getElementById('runmsg');m.textContent=(mode==='analyze'?'분석(판별·도면-도면 검토)을 시작합니다…':'모델 생성을 시작합니다…');
+    fetch('/api/run',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({standard:document.getElementById('std').value,mode:mode})}).then(r=>{if(!r.ok)throw new Error(r.status);pollRun()}).catch(e=>m.textContent='시작 실패('+e.message+(e.message==='409'?' — 이미 진행 중':'')+')')};
+  document.getElementById('runbtn').onclick=()=>startRun('analyze');
+  document.getElementById('modelbtn').onclick=()=>startRun('model');
+}
+const ROLE={pier:'교각도(구조+재료표)',pier_structure:'교각 구조·배근도(재료표 별도)',pier_table:'철근 재료표(구조도 별도)',coords:'말뚝 좌표표',bearing:'교량받침배치도(받침 좌표)',elevation_basis:'ELEVATION 산출근거도',other:'기타(사용 안 함)'};
+function loadUpload(){
+  fetch('/api/projects').then(r=>r.json()).then(d=>{const sel=document.getElementById('prj');sel.innerHTML=d.list.map(n=>'<option'+(n===d.current?' selected':'')+'>'+n+'</option>').join('')});
+  fetch('/api/files').then(r=>r.json()).then(d=>{
+    const box=document.getElementById('filelist');
+    box.innerHTML=d.files.length?('<table><tr><th>올린 도면</th><th>판별한 역할</th><th>크기</th></tr>'+d.files.map(f=>'<tr><td>'+f.name+'</td><td><span class="badge'+(f.role==='other'?' no':'')+'">'+(ROLE[f.role]||f.role)+'</span></td><td>'+Math.round(f.size/1024/1024*10)/10+' MB</td></tr>').join('')+'</table>'):'<p style="color:var(--mute)">아직 올린 도면이 없습니다.</p>';
+    const st=document.getElementById('std');if(!st.options.length)st.innerHTML='<option value="">자동(도면 내용으로 판별)</option>'+d.standards.map(x=>'<option>'+x+'</option>').join('');
+    document.getElementById('runmsg').textContent=d.has_model?'이 프로젝트에는 이미 모델이 있습니다(다시 분석하면 새로 만듭니다)':'';
+  });
+}
+let pollT=null;
+function pollRun(){
+  clearInterval(pollT);
+  const tick=()=>fetch('/api/run/status').then(r=>r.json()).then(s=>{
+    document.getElementById('runlog').textContent=s.log.join('\n');
+    const lg=document.getElementById('runlog');lg.scrollTop=lg.scrollHeight;
+    const an=s.mode==='analyze';const pc=(s.progress||0);const bf=document.getElementById('runbarfill');if(bf){bf.style.width=(s.state==='running'||s.state==='done'?pc:0)+'%';bf.textContent=(s.state==='running'||s.state==='done')&&pc>0?pc+'%':''}
+    document.getElementById('runmsg').textContent=s.state==='running'?'':(s.state==='done'?(an?'분석 완료 — 판별 결과를 확인하고 모델 생성 버튼을 누르세요':'완료 — 모델 보기 탭에서 확인하세요'):(s.state==='error'?'오류(로그 확인)':''));
+    if(s.state!=='running'){clearInterval(pollT);if(s.state==='done'&&!an){reloadModel();showTab('view')}}
+  });
+  pollT=setInterval(tick,2000);tick();
+}
+// ---- 주소 해시로 위치 이동(2026-11-18): #pier=P12&at=x,y,z[&marks=C1/C15] — x,y,z 는 간섭 list 의 교각별 국부 좌표(mm). 그 위치로 화면을 옮기고 빨간 표시를 찍는다.
+let gotoMarker=null;
+function localToView(root,x,y,z){
+  const xf=(DATA.roots_xf||{})[root]||[0,0,0,0],c=Math.cos(xf[0]),s=Math.sin(xf[0]),o=DATA.origin_mm;
+  const X=c*x-s*y+xf[1],Y=s*x+c*y+xf[2],Z=z+(xf[3]||0);
+  return new THREE.Vector3((X-o[0])/1000,(Z-o[2])/1000,-(Y-o[1])/1000)}
+function gotoHash(){
+  if(!DATA||!location.hash)return;
+  const p=new URLSearchParams(location.hash.slice(1)),root=p.get('pier'),at=(p.get('at')||'').split(',').map(Number),q=document.getElementById('qmsg');
+  if(!root||at.length<3||at.some(isNaN))return;
+  if(!(DATA.roots||[]).includes(root)){if(q)q.textContent='이 모델에 교각 '+root+' 가 없습니다';return}
+  if(!DATA.roots_xf){if(q)q.textContent='이 모델 데이터에는 교각 이동값이 없습니다 — 모델을 다시 만든 뒤 사용하세요';return}
+  const v=localToView(root,at[0],at[1],at[2]);
+  if(gotoMarker){scene.remove(gotoMarker);gotoMarker=null}
+  const g=new THREE.Group(),mat=new THREE.MeshBasicMaterial({color:0xff2a2a,depthTest:false,transparent:true,opacity:.85});
+  const sp=new THREE.Mesh(new THREE.SphereGeometry(.12,16,12),mat);sp.renderOrder=20;g.add(sp);
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(.45,.03,8,40),mat);ring.renderOrder=20;ring.rotation.x=Math.PI/2;g.add(ring);
+  g.position.copy(v);scene.add(g);gotoMarker=g;
+  controls.target.copy(v);camera.position.copy(v).add(new THREE.Vector3(2.2,1.4,3.2));camera.updateProjectionMatrix();if(controls.update)controls.update();
+  if(q)q.textContent='간섭 위치로 이동: '+root+' ('+at.map(Math.round).join(', ')+')'+(p.get('marks')?' · 마크 '+p.get('marks'):'')}
+window.addEventListener('hashchange',()=>{try{gotoHash()}catch(e){console.error(e)}});
+function reloadModel(){fetch('/model.json?'+Date.now()).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{build(d);try{gotoHash()}catch(e){}}).catch(()=>{groups.forEach(g=>{scene.remove(g.mesh);if(g.line)scene.remove(g.line)});groups.clear();pickables=[];document.getElementById('treeBody').textContent='이 프로젝트에는 모델이 없습니다 — [도면 올리기] 탭에서 도면을 올려 분석하세요.'})}
+upPage();
+
+
+function applyAndRun(kind){
+  document.getElementById('modal').classList.remove('show');const m=document.getElementById('dlmsg');m.textContent='결정을 규칙으로 바꾸는 중…';
+  fetch('/api/decisions/apply',{method:'POST'}).then(r=>r.json()).then(d=>{
+    const c=d.counts||{};m.textContent='규칙 저장 — 제외 마크 '+(d.overrides.exclude_marks.length?d.overrides.exclude_marks.join(', '):'없음')+' · 확인 '+(c['확인(현재 유지)']||0)+' · 수정 지시 대기 '+(c['수정 지시 대기']||0)+' — 모델을 다시 만듭니다';
+    return fetch('/api/run',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({standard:(document.getElementById('std')||{}).value||''})});
+  }).then(r=>{if(!r.ok)throw new Error(r.status);showTab('up');pollRun()}).catch(e=>m.textContent='실패('+e.message+(e.message==='409'?' — 이미 분석 중':'')+')');
+}
+
+
+// ---- 엑셀 올리기: 버튼 → 파일 선택 → 업로드 → 팝업에 결과
+document.getElementById('mclose').onclick=()=>document.getElementById('modal').classList.remove('show');
+document.getElementById('modal').addEventListener('click',e=>{if(e.target.id==='modal')e.target.classList.remove('show')});
+document.querySelectorAll('button.up[data-k]').forEach(b=>{
+  const kind=b.dataset.k,inp=document.getElementById('fx_'+kind);
+  b.onclick=()=>inp.click();
+  inp.onchange=()=>{
+    const f=inp.files[0];if(!f)return;const m=document.getElementById('dlmsg');m.textContent='엑셀을 올리는 중…';
+    const fd=new FormData();fd.append('file',f);
+    fetch('/api/import/'+kind,{method:'POST',body:fd}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{
+      m.textContent='';document.getElementById('mcontent').innerHTML='<h2 style="margin:.2em 0;color:#2f6b45">'+(kind==='draw-draw'?'도면-도면':'도면-모델')+' 검토 엑셀 — 받은 결정</h2><div id="res_'+kind+'"></div>';
+      renderDecisions(kind,d);applyCouplerFromDecisions(d);document.getElementById('modal').classList.add('show');inp.value='';
+    }).catch(e=>{m.textContent='올리기 실패('+e.message+') — 엑셀에 \'사용자 결정\' 열이 있는지 확인하세요'});
+  };
+});
+// ---- 모델 열기: json(앱 모델) 또는 3dm·obj·ifc·rvt(서버가 변환) → 지금 모델 옆에 추가
+function addImported(d){
+  if(!DATA)DATA={roots:[],rebars:[],concrete:[]};
+  const bx=new THREE.Box3();
+  (d.meshes||[]).forEach(mm=>{
+    const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(mm.v,3));geo.setIndex(mm.f);geo.computeVertexNormals();
+    const col=new THREE.Color(mm.color||'#97a8b8');
+    const mesh=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:col,transparent:true,opacity:.55,side:THREE.DoubleSide,depthWrite:false,roughness:.7}));
+    scene.add(mesh);const ed=new THREE.LineSegments(new THREE.EdgesGeometry(geo,30),new THREE.LineBasicMaterial({color:col.clone().multiplyScalar(.6)}));scene.add(ed);
+    groups.set(mm.r+'/'+mm.m+'/'+mm.name,{mesh,line:ed,dia:null});bx.expandByObject(mesh)});
+  (d.lines||[]).forEach(l=>{
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(l.p,3));
+    const ls=new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:new THREE.Color(l.color||'#4a7')}));scene.add(ls);
+    groups.set(l.r+'/'+l.m+'/'+l.name,{mesh:ls,dia:null});bx.expandByObject(ls)});
+  DATA.roots=[...new Set([...(DATA.roots||[]),...d.roots])];
+  buildTree();fillPier();syncTree();
+  if(!bx.isEmpty()){const c=bx.getCenter(new THREE.Vector3()),z=bx.getSize(new THREE.Vector3()).length();controls.target.copy(c);camera.position.copy(c).add(new THREE.Vector3(z*.6,z*.4,z*.9));camera.far=Math.max(camera.far,z*10);camera.updateProjectionMatrix()}
+}
+document.getElementById('openModel').onclick=()=>document.getElementById('file').click();
+document.getElementById('file').onchange=e=>{
+  const f=e.target.files[0];if(!f)return;const m=document.getElementById('dlmsg'),ext=f.name.toLowerCase().split('.').pop();
+  if(ext==='json'){const rd=new FileReader();rd.onload=()=>{build(JSON.parse(rd.result));m.textContent=''};rd.readAsText(f);e.target.value='';return}
+  m.textContent='가져오는 중… ('+f.name+', 큰 파일은 오래 걸립니다)';
+  const fd=new FormData();fd.append('file',f);
+  fetch('/api/import-model',{method:'POST',body:fd}).then(r=>r.json().then(j=>({ok:r.ok,j}))).then(({ok,j})=>{
+    if(!ok){m.textContent=j.error||'가져오기 실패';return}
+    addImported(j);m.textContent='가져옴: '+j.file+' — '+(j.note||'');
+  }).catch(err=>m.textContent='가져오기 실패('+err+')');
+  e.target.value='';
+};
+
+resize();
+fetch((new URLSearchParams(location.search).get('data')||'/model.json')+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(d=>{build(d);try{gotoHash()}catch(e){}}).catch(()=>{document.getElementById('treeBody').textContent='model.json 이 같은 폴더에 없습니다. [모델 열기]로 선택하세요.'});
+</script></body></html>

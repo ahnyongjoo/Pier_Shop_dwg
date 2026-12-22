@@ -1,0 +1,47 @@
+{
+ "date": "2026-11-06 08:22",
+ "total": 287,
+ "per_file": {
+  "교각모델링앱/engine/rhino/column_rebar.py": 13,
+  "교각모델링앱/engine/rhino/coping_rebar.py": 10,
+  "교각모델링앱/engine/rhino/checks/g2_column_rebar.py": 11,
+  "교각모델링앱/engine/rhino/checks/g3_poly.py": 7,
+  "교각모델링앱/engine/rhino/checks/g3_sj.py": 9,
+  "교각모델링앱/engine/rhino/checks/g4_coping_rebar.py": 4,
+  "교각모델링앱/engine/rhino/checks/g4_okseong.py": 16,
+  "교각모델링앱/engine/rhino/checks/g4_polylines.py": 4,
+  "교각모델링앱/engine/rhino/checks/g4_ramp.py": 4,
+  "교각모델링앱/engine/rhino/checks/g4_sj.py": 19,
+  "교각모델링앱/engine/consistency.py": 12,
+  "교각모델링앱/engine/gates.py": 10,
+  "교각모델링앱/engine/geomread.py": 82,
+  "교각모델링앱/tools/new_pier_from_drawings.py": 27,
+  "rebar_pipeline/python/build_model.py": 5,
+  "rebar_pipeline/python/column_ptype.py": 20,
+  "rebar_pipeline/python/coping_rest.py": 17,
+  "rebar_pipeline/python/coping_top.py": 3,
+  "rebar_pipeline/python/drawing_reader.py": 7,
+  "rebar_pipeline/python/footing_z.py": 7
+ },
+ "history": [
+  [
+   "2026-11-05 16:27",
+   605
+  ],
+  [
+   "2026-11-06 08:11",
+   577
+  ],
+  [
+   "2026-11-06 08:22",
+   549
+  ],
+  [
+   "2026-11-06 08:22",
+   287
+  ]
+ ],
+ "측정 기준 변경 기록": [
+  "2026-11-06 08:22 검사 항목 번호(flag/check/info 첫 인자, check= 값 — 예 G1 검사의 'C5')를 철근 마크로 세던 것을 제외: 549 -> 287 (코드가 줄어든 것이 아니라 측정이 바로잡힌 것). 이전 기록(605·577·549)은 검사 번호가 섞여 과대."
+ ]
+}

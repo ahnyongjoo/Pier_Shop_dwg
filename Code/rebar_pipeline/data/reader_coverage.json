@@ -1,0 +1,149 @@
+{
+ "설명": "읽는 코드가 소비하는 도면 요소 선언. drawing_review.py 는 여기에 없는 (층, 종류, 도면 역할) 을 '읽지 않은 요소'로 보고한다. 새 읽기 코드를 만들면 그 코드가 소비하는 요소를 여기에 추가한다. roles 가 있으면 그 역할의 도면에서만 소비(tables_text = 재료표 도면).",
+ "consumed": [
+  {
+   "reader": "철근 단면 점(원 + 길이 27 의 2점 닫힌 폴리선 = 도면이 점을 폴리선으로 그린 것) — coping_reader.rebar_entities → 호출선 마크 대응(balloon_hits)",
+   "layers": [
+    "CS-RBAR-MAJR"
+   ],
+   "types": [
+    "LWPOLYLINE"
+   ]
+  },
+  {
+   "reader": "text_table_reader (재료표 행)",
+   "layers": [
+    "CS-TABL-TEX2"
+   ],
+   "types": [
+    "TEXT"
+   ],
+   "roles": [
+    "tables_text"
+   ]
+  },
+  {
+   "reader": "재료표 표 선",
+   "layers": [
+    "CS-TABL-LIN*"
+   ],
+   "types": [
+    "LINE",
+    "LWPOLYLINE",
+    "CIRCLE"
+   ],
+   "roles": [
+    "tables_text"
+   ]
+  },
+  {
+   "reader": "shape_legend (재료표 도면의 철근 형상 스케치·치수선)",
+   "layers": [
+    "CS-RBAR-EREC",
+    "CS-RBAR-MAJR",
+    "CS-DIMS",
+    "CS-DIML",
+    "CS-SYMB*"
+   ],
+   "types": [
+    "LINE",
+    "ARC",
+    "CIRCLE",
+    "LWPOLYLINE",
+    "SOLID",
+    "HATCH"
+   ],
+   "roles": [
+    "tables_text"
+   ]
+  },
+  {
+   "reader": "호출선·일반 주기 글자 (balloon_hits_text, j_rule.read_notes)",
+   "layers": [
+    "CS-TEXT",
+    "CZ-TEX*"
+   ],
+   "types": [
+    "TEXT",
+    "MTEXT"
+   ]
+  },
+  {
+   "reader": "치수 글자 (cover_check, footing_gen, geomread)",
+   "layers": [
+    "CS-DIMT"
+   ],
+   "types": [
+    "TEXT",
+    "MTEXT"
+   ]
+  },
+  {
+   "reader": "철근 단면 점 (footing_gen, coping_c 등)",
+   "layers": [
+    "CS-RBAR-MAJR"
+   ],
+   "types": [
+    "CIRCLE"
+   ]
+  },
+  {
+   "reader": "콘크리트 윤곽 (conc_components)",
+   "layers": [
+    "CS-CONC-*"
+   ],
+   "types": [
+    "LINE",
+    "ARC",
+    "LWPOLYLINE"
+   ]
+  },
+  {
+   "reader": "호출선 지시선 (balloon_hits)",
+   "layers": [
+    "CS-LEAD"
+   ],
+   "types": [
+    "LINE",
+    "SOLID"
+   ]
+  },
+  {
+   "reader": "치수선 그래픽(치수는 CS-DIMT 글자로 읽음, 그래픽은 쓰지 않음)",
+   "layers": [
+    "CS-DIML",
+    "CS-DIMS",
+    "CS-DIMT"
+   ],
+   "types": [
+    "LINE",
+    "LWPOLYLINE",
+    "SOLID",
+    "HATCH",
+    "ARC",
+    "CIRCLE"
+   ]
+  },
+  {
+   "reader": "해칭(구조 정보 없음)",
+   "layers": [
+    "CS-PATT"
+   ],
+   "types": [
+    "LINE",
+    "LWPOLYLINE",
+    "ARC",
+    "HATCH"
+   ]
+  },
+  {
+   "reader": "도곽",
+   "layers": [
+    "CX-BORD"
+   ],
+   "types": [
+    "INSERT"
+   ]
+  }
+ ]
+}

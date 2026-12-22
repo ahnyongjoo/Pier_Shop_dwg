@@ -1,0 +1,36 @@
+# 대용량 도면·모델
+*.dwg
+*.3dm
+*.3dmbak
+*.3dm.rhl
+*.pdf
+*.zip
+*.pkl
+*.bak
+# 로그·다운로드
+*.log
+*.crdownload
+# 임시·백업·검토 데이터(저장소 밖 보관)
+temp/
+backup/
+worktrees/
+검토파일/
+심수석님 검토 파일/
+# 비밀·로컬 설정
+.env
+*.key
+.mcp.json
+CLAUDE.local.md
+.claude/settings.local.json
+# 실행 부산물
+__pycache__/
+*.pyc
+.venv/
+node_modules/
+# 옵시디언 개인 설정
+.obsidian/
+# 시공상세도 앱 입력 데이터(대용량, 저장소 밖 보관)
+Code/rebar_pipeline/app_data/*
+!Code/rebar_pipeline/app_data/261118_운곡교/
+!Code/rebar_pipeline/app_data/261118_운곡교/**/*.3dm
+Code/rebar_pipeline/app_data/261118_운곡교/03 시공상세도/출력/

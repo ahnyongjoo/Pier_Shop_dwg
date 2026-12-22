@@ -1,0 +1,9 @@
+{
+ "설명": "파이프라인 공통 설정(값은 코드가 아니라 여기). 교량·도면 세트별 값은 각 프로젝트 폴더의 project_settings.json 에 둔다.",
+ "rhino_exe": "C:\\Program Files\\Rhino 8\\System\\Rhino.exe",
+ "default_shape_roles": "shape_roles_곡천교형.json",
+ "default_project": {
+  "이름": "261118_운곡교",
+  "폴더": "app_data/261118_운곡교"
+ }
+}

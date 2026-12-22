@@ -1,0 +1,4 @@
+{
+ "fck_column": null,
+ "fck_column_메모": "계산서 값 또는 사용자 제공 값(MPa). None 이면 도면 벽체 fck 를 임시로 사용하고 결과에 임시 표시(의사결정 AS-08)"
+}

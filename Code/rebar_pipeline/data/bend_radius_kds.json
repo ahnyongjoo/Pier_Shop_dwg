@@ -1,0 +1,62 @@
+{
+ "설명": "공통사항 철근 굽힘 반지름 표 — KDS 24 14 21 표 4.5-1: D16 이하 내면지름 2db, D19 이상 3.5db. 지름 db 는 철근 호칭 숫자(D29 → 29, 사용자 지시 2026-11-09 '그냥 지름으로 계산': 모델 파이프가 정수 지름이므로). 최소 중심선 R = (내면지름 + db)/2. nominal_db_KS 는 참고용 공칭직경(KS D 3504). 모델링 코드(앱·rebar_pipeline)는 모두 이 파일에서 읽는다(RULES G39). 이전 값은 data/bend_radius_kds.json.bak_공칭직경_20261109",
+ "출처": "4개교_공통사항_종합_1023.xlsx / KDS 직경별 R (2026-10-23)",
+ "by_designation": {
+  "13": {
+   "nominal_db": 13.0,
+   "inner_dia_mult": 2.0,
+   "min_inner_dia": 26.0,
+   "min_center_R": 19.5,
+   "nominal_db_KS": 12.7
+  },
+  "16": {
+   "nominal_db": 16.0,
+   "inner_dia_mult": 2.0,
+   "min_inner_dia": 32.0,
+   "min_center_R": 24.0,
+   "nominal_db_KS": 15.9
+  },
+  "19": {
+   "nominal_db": 19.0,
+   "inner_dia_mult": 3.5,
+   "min_inner_dia": 66.5,
+   "min_center_R": 42.75,
+   "nominal_db_KS": 19.1
+  },
+  "22": {
+   "nominal_db": 22.0,
+   "inner_dia_mult": 3.5,
+   "min_inner_dia": 77.0,
+   "min_center_R": 49.5,
+   "nominal_db_KS": 22.2
+  },
+  "25": {
+   "nominal_db": 25.0,
+   "inner_dia_mult": 3.5,
+   "min_inner_dia": 87.5,
+   "min_center_R": 56.25,
+   "nominal_db_KS": 25.4
+  },
+  "29": {
+   "nominal_db": 29.0,
+   "inner_dia_mult": 3.5,
+   "min_inner_dia": 101.5,
+   "min_center_R": 65.25,
+   "nominal_db_KS": 28.6
+  },
+  "32": {
+   "nominal_db": 32.0,
+   "inner_dia_mult": 3.5,
+   "min_inner_dia": 112.0,
+   "min_center_R": 72.0,
+   "nominal_db_KS": 31.8
+  },
+  "35": {
+   "nominal_db": 35.0,
+   "inner_dia_mult": 3.5,
+   "min_inner_dia": 122.5,
+   "min_center_R": 78.75,
+   "nominal_db_KS": 34.9
+  }
+ }
+}

@@ -1,0 +1,12 @@
+{
+ "설명": "시공상세도 생성기(python/rebar_detail_drawing.py) 입력. sample = 도곽 블록이 든 샘플 dxf(경로는 프로젝트 폴더 기준 상대 또는 절대). 도면 세트마다 바꾼다.",
+ "sample": "03 시공상세도\\4개교_일반화배치_20261109\\RampA_C1.dxf",
+ "table": "01 변환_dxf/EGBIM교각별/*_표{k}.dxf",
+ "timeout_sec": 900,
+ "table_alt": [
+  "01 변환_dxf/교각별/*표{k}.dxf"
+ ],
+ "sample_alt": [
+  "data/samples/RampA_C1.dxf"
+ ]
+}

@@ -1,0 +1,64 @@
+{
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "title": "HMCM Kit Configuration",
+    "type": "object",
+    "properties": {
+        "version": {
+            "type": "string"
+        },
+        "sourceDirectories": {
+            "type": "array",
+            "items": {
+                "type": "string"
+            }
+        },
+        "codeExtensions": {
+            "type": "array",
+            "items": {
+                "type": "string"
+            }
+        },
+        "pdca": {
+            "type": "object"
+        },
+        "taskClassification": {
+            "type": "object"
+        },
+        "levelDetection": {
+            "type": "object"
+        },
+        "templates": {
+            "type": "object"
+        },
+        "conventions": {
+            "type": "object"
+        },
+        "agents": {
+            "type": "object"
+        },
+        "output": {
+            "type": "object"
+        },
+        "permissions": {
+            "type": "object"
+        },
+        "context": {
+            "type": "object"
+        },
+        "automation": {
+            "type": "object"
+        },
+        "hooks": {
+            "type": "object"
+        },
+        "team": {
+            "type": "object"
+        },
+        "outputStyles": {
+            "type": "object"
+        }
+    },
+    "required": [
+        "version"
+    ]
+}

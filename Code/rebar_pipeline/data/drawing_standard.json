@@ -1,0 +1,251 @@
+{
+ "출처": "시공상세도 작성기준 v2.0_241216.dxf",
+ "치수 스타일": {
+  "HS_0120(E)": {
+   "dimscale": 120.0,
+   "dimtxt": 3.0,
+   "dimasz": 1.2,
+   "dimblk": "CXXAA00-DOT",
+   "dimexe": 1.2,
+   "dimexo": 10.0,
+   "dimdli": 10.0,
+   "dimgap": 1.2,
+   "dimtxsty": "TB_TEXT",
+   "dimdec": 3,
+   "dimclrd": 1,
+   "dimclre": 1,
+   "dimclrt": 3,
+   "dimtad": 1,
+   "dimtih": 0,
+   "dimtoh": 0
+  },
+  "HS_0100(E)": {
+   "dimscale": 100.0,
+   "dimtxt": 4.0,
+   "dimasz": 1.2,
+   "dimblk": "CXXAA00-DOT",
+   "dimexe": 1.2,
+   "dimexo": 10.0,
+   "dimdli": 10.0,
+   "dimgap": 1.2,
+   "dimtxsty": "TB_TEXT(E)",
+   "dimdec": 3,
+   "dimclrd": 1,
+   "dimclre": 1,
+   "dimclrt": 3,
+   "dimtad": 1,
+   "dimtih": 0,
+   "dimtoh": 0
+  }
+ },
+ "치수 실제 적용 값(기준 도면의 치수 중 가장 많은 값)": {
+  "dimasz": 1.2,
+  "dimdec": 0,
+  "dimexe": 1.2,
+  "dimexo": 5.0,
+  "dimfxl": 10.0,
+  "dimgap": 1.2,
+  "dimtxt": 4.0,
+  "dimzin": 0
+ },
+ "치수 실제 적용 개수": 48,
+ "문자 스타일": {
+  "Standard": "BAREUNDOTUMPRO3.TTF",
+  "TB_WBTXT": "BAREUNDOTUMPRO3.TTF",
+  "TB_TEXT": "BAREUNDOTUMPRO1.TTF",
+  "TB_WBTXT_CUL": "BAREUNDOTUMPRO3.TTF",
+  "TB_WBTXT(E)": "BAREUNDOTUMPRO3.TTF",
+  "TB_TEXT(E)": "arial.ttf",
+  "A_STANDARD": "BAREUNDOTUMPRO1.TTF",
+  "맑은 고딕": "malgun.ttf"
+ },
+ "레이어": {
+  "0": {
+   "색": 7,
+   "선종류": "Continuous"
+  },
+  "CZ-TEX1": {
+   "색": 6,
+   "선종류": "Continuous"
+  },
+  "CS-CONC-MAJR": {
+   "색": 4,
+   "선종류": "Continuous"
+  },
+  "CS-DIML": {
+   "색": 1,
+   "선종류": "Continuous"
+  },
+  "CS-LEAD": {
+   "색": 1,
+   "선종류": "Continuous"
+  },
+  "CS-CNTL": {
+   "색": 1,
+   "선종류": "D_CENTER"
+  },
+  "CS-MISC": {
+   "색": 3,
+   "선종류": "Continuous"
+  },
+  "Defpoints": {
+   "색": 7,
+   "선종류": "Continuous"
+  },
+  "CS-TEXT": {
+   "색": 3,
+   "선종류": "Continuous"
+  },
+  "CS-CUTL": {
+   "색": 1,
+   "선종류": "Continuous"
+  },
+  "CS-CONC-MINR-GRAY": {
+   "색": 8,
+   "선종류": "A-ISONS01"
+  },
+  "CZ-LIN4": {
+   "색": 6,
+   "선종류": "Continuous"
+  },
+  "CS-CONC": {
+   "색": 4,
+   "선종류": "Continuous"
+  },
+  "CS-TABL-LIN1": {
+   "색": 4,
+   "선종류": "Continuous"
+  },
+  "CX-BORD-TEX3": {
+   "색": 6,
+   "선종류": "A-ISONS01"
+  },
+  "CZ-LIN3": {
+   "색": 1,
+   "선종류": "A-ISONS01"
+  },
+  "CS-TABLE-LIN2": {
+   "색": 1,
+   "선종류": "Continuous"
+  },
+  "CS-SYMB": {
+   "색": 1,
+   "선종류": "Continuous"
+  },
+  "CX-BORD-LIN2": {
+   "색": 3,
+   "선종류": "Continuous"
+  },
+  "CX-BORD-LIN1": {
+   "색": 4,
+   "선종류": "Continuous"
+  },
+  "CX-MISC": {
+   "색": 2,
+   "선종류": "Continuous"
+  },
+  "CX-BORD-TEX2": {
+   "색": 7,
+   "선종류": "Continuous"
+  },
+  "CS-TABL-LIN2": {
+   "색": 1,
+   "선종류": "Continuous"
+  },
+  "CS-MIS1": {
+   "색": 1,
+   "선종류": "Continuous"
+  },
+  "CZ-SYMB": {
+   "색": 1,
+   "선종류": "Continuous"
+  },
+  "CZ-SYMB-TEX1": {
+   "색": 6,
+   "선종류": "Continuous"
+  },
+  "CS-WIRE-MAJR": {
+   "색": 6,
+   "선종류": "Continuous"
+  },
+  "CS-CONC-MINR": {
+   "색": 3,
+   "선종류": "Continuous"
+  },
+  "CS-PATT253": {
+   "색": 253,
+   "선종류": "A-ISONS01"
+  },
+  "01_TEXT01": {
+   "색": 7,
+   "선종류": "Continuous"
+  },
+  "도곽": {
+   "색": 7,
+   "선종류": "Continuous"
+  },
+  "Z-TTLB": {
+   "색": 4,
+   "선종류": "Continuous"
+  }
+ },
+ "문자 크기표(기준 도곽 배율 1:100, 모델 mm)": {
+  "700": [
+   "개 요 도 / MAIN TITLE",
+   "단 면 도, 상 세 / SUB TITLE",
+   "NOTE, KEY PLAN"
+  ],
+  "400": [
+   "NOTE내 문자 / NOTE내 문자",
+   "A / 단면도, 상세도 표시문자",
+   "일반표기 및 치수문자 / 일반표기, 치수문자"
+  ],
+  "500": [
+   "S=NONE"
+  ]
+ },
+ "작성 규칙 원문": [
+  "# 모든 도면작성시 Global Scale Factor를 1.0으로 하고",
+  "LTscale은 도곽 Scale의 10배로 한다(S=1:1 기준, 594*840의 경우 *1000)",
+  "(예 : 도곽Scale 1 :100일때, Global Scale Factor=1, LTscale은 1000)",
+  "(예 : 도곽Scale 1 :200일때, Global Scale Factor=1, LTscale은 2000)",
+  "# Hatch Scale은 594*840의 경우 도곽 Scale의 5000배로 한다.",
+  "# 필요에 따라 line Type을 추가하는 것은 자유로 한다.",
+  "# 위와 같은 표의 줄 간격은 제목 1.1 기타 1.0으로 한다.",
+  "# 특별한 경우가 아니면 width는 1로 한다.",
+  "# 모든 글씨 기울기는 0도로 한다.",
+  "# 일반글씨의 폰트는 바른돋움으로 한다.",
+  "# 지시선의 경우 기본각도는 60%%D로 적용"
+ ],
+ "재료표 격자(용지 mm = 1:100 모델 mm / 100)": {
+  "열 너비": [
+   20.0,
+   17.5,
+   25.0,
+   20.0,
+   25.0,
+   22.5,
+   25.0,
+   25.0
+  ],
+  "전체 너비": 179.99999999999113,
+  "행 높이": 10.0,
+  "머리글 높이": 12.002528972350083
+ },
+ "재료표 머리글": [
+  "( SD40 )",
+  "NO.",
+  "Dia",
+  "Length",
+  "Total",
+  "Total",
+  "Mark",
+  "KG/M",
+  "Remark",
+  "(EA)",
+  "(mm)",
+  "(mm)",
+  "(m)",
+  "(ton)"
+ ]
+}

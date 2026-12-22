@@ -1,0 +1,111 @@
+# HMCMkit Knowledge Graph Index
+
+> Automatically generated index of all knowledge assets.
+
+  - [blueprint.md](.hmcmkit/blueprint.md)
+  - [config.json](.hmcmkit/config.json)
+  - [governance.md](.hmcmkit/governance.md)
+  - [hmcmkit.config.schema.json](.hmcmkit/hmcmkit.config.schema.json)
+  - [README.md](.hmcmkit/README.md)
+  - [README_kr.md](.hmcmkit/README_kr.md)
+  - [state.json](.hmcmkit/state.json)
+  - 📂 **agents/**
+    - [bkend-expert.md](.hmcmkit/agents/bkend-expert.md)
+    - [code-analyzer.md](.hmcmkit/agents/code-analyzer.md)
+    - [cto-lead.md](.hmcmkit/agents/cto-lead.md)
+    - [design-validator.md](.hmcmkit/agents/design-validator.md)
+    - [enterprise-expert.md](.hmcmkit/agents/enterprise-expert.md)
+    - [frontend-architect.md](.hmcmkit/agents/frontend-architect.md)
+    - [gap-detector.md](.hmcmkit/agents/gap-detector.md)
+    - [infra-architect.md](.hmcmkit/agents/infra-architect.md)
+    - [pdca-iterator.md](.hmcmkit/agents/pdca-iterator.md)
+    - [pipeline-guide.md](.hmcmkit/agents/pipeline-guide.md)
+    - [product-manager.md](.hmcmkit/agents/product-manager.md)
+    - [qa-monitor.md](.hmcmkit/agents/qa-monitor.md)
+    - [qa-strategist.md](.hmcmkit/agents/qa-strategist.md)
+    - [report-generator.md](.hmcmkit/agents/report-generator.md)
+    - [security-architect.md](.hmcmkit/agents/security-architect.md)
+    - [starter-guide.md](.hmcmkit/agents/starter-guide.md)
+  - 📂 **knowledge/**
+    - 📂 **skills/**
+      - 📂 **bkend-auth/**
+      - 📂 **bkend-cookbook/**
+      - 📂 **bkend-data/**
+      - 📂 **bkend-quickstart/**
+      - 📂 **bkend-storage/**
+      - 📂 **hmcmkit-rules/**
+      - 📂 **hmcmkit-templates/**
+      - 📂 **ai-agent-code-learning/**
+      - 📂 **code-review/**
+      - 📂 **desktop-app/**
+      - 📂 **development-pipeline/**
+        - [SKILL.md](.hmcmkit/knowledge/skills/development-pipeline/SKILL.md)
+      - 📂 **dynamic/**
+        - [SKILL.md](.hmcmkit/knowledge/skills/dynamic/SKILL.md)
+      - 📂 **enterprise/**
+        - [SKILL.md](.hmcmkit/knowledge/skills/enterprise/SKILL.md)
+      - 📂 **mobile-app/**
+      - 📂 **pdca/**
+      - 📂 **phase-1-schema/**
+        - [SKILL.md](.hmcmkit/knowledge/skills/phase-1-schema/SKILL.md)
+      - 📂 **phase-2-convention/**
+        - [SKILL.md](.hmcmkit/knowledge/skills/phase-2-convention/SKILL.md)
+      - 📂 **phase-3-mockup/**
+        - [SKILL.md](.hmcmkit/knowledge/skills/phase-3-mockup/SKILL.md)
+      - 📂 **phase-4-api/**
+        - [SKILL.md](.hmcmkit/knowledge/skills/phase-4-api/SKILL.md)
+      - 📂 **phase-5-design-system/**
+        - [SKILL.md](.hmcmkit/knowledge/skills/phase-5-design-system/SKILL.md)
+      - 📂 **phase-6-ui-integration/**
+        - [SKILL.md](.hmcmkit/knowledge/skills/phase-6-ui-integration/SKILL.md)
+      - 📂 **phase-7-seo-security/**
+        - [SKILL.md](.hmcmkit/knowledge/skills/phase-7-seo-security/SKILL.md)
+      - 📂 **phase-8-review/**
+        - [SKILL.md](.hmcmkit/knowledge/skills/phase-8-review/SKILL.md)
+      - 📂 **phase-9-deployment/**
+        - [SKILL.md](.hmcmkit/knowledge/skills/phase-9-deployment/SKILL.md)
+      - 📂 **starter/**
+        - [SKILL.md](.hmcmkit/knowledge/skills/starter/SKILL.md)
+      - 📂 **zero-script-qa/**
+    - 📂 **templates/**
+      - [analysis.template.md](.hmcmkit/knowledge/templates/analysis.template.md)
+      - [agents.template.md](.hmcmkit/knowledge/templates/agents.template.md)
+      - [convention.template.md](.hmcmkit/knowledge/templates/convention.template.md)
+      - [design-enterprise.template.md](.hmcmkit/knowledge/templates/design-enterprise.template.md)
+      - [design-starter.template.md](.hmcmkit/knowledge/templates/design-starter.template.md)
+      - [design.template.md](.hmcmkit/knowledge/templates/design.template.md)
+      - [do.template.md](.hmcmkit/knowledge/templates/do.template.md)
+      - [iteration-report.template.md](.hmcmkit/knowledge/templates/iteration-report.template.md)
+      - [plan.template.md](.hmcmkit/knowledge/templates/plan.template.md)
+      - [report.template.md](.hmcmkit/knowledge/templates/report.template.md)
+      - [schema.template.md](.hmcmkit/knowledge/templates/schema.template.md)
+      - [TEMPLATE-GUIDE.md](.hmcmkit/knowledge/templates/TEMPLATE-GUIDE.md)
+      - [_INDEX.template.md](.hmcmkit/knowledge/templates/_INDEX.template.md)
+      - 📂 **pipeline/**
+        - [phase-1-schema.template.md](.hmcmkit/knowledge/templates/pipeline/phase-1-schema.template.md)
+        - [phase-2-convention.template.md](.hmcmkit/knowledge/templates/pipeline/phase-2-convention.template.md)
+        - [phase-3-mockup.template.md](.hmcmkit/knowledge/templates/pipeline/phase-3-mockup.template.md)
+        - [phase-4-api.template.md](.hmcmkit/knowledge/templates/pipeline/phase-4-api.template.md)
+        - [phase-5-design-system.template.md](.hmcmkit/knowledge/templates/pipeline/phase-5-design-system.template.md)
+        - [phase-6-ui.template.md](.hmcmkit/knowledge/templates/pipeline/phase-6-ui.template.md)
+        - [phase-7-seo-security.template.md](.hmcmkit/knowledge/templates/pipeline/phase-7-seo-security.template.md)
+        - [phase-8-review.template.md](.hmcmkit/knowledge/templates/pipeline/phase-8-review.template.md)
+        - [phase-9-deployment.template.md](.hmcmkit/knowledge/templates/pipeline/phase-9-deployment.template.md)
+        - [zero-script-qa.template.md](.hmcmkit/knowledge/templates/pipeline/zero-script-qa.template.md)
+  - 📂 **prompts/**
+    - [hmcmkit-enterprise.md](.hmcmkit/prompts/hmcmkit-enterprise.md)
+    - [hmcmkit-learning.md](.hmcmkit/prompts/hmcmkit-learning.md)
+    - [hmcmkit-pdca-enterprise.md](.hmcmkit/prompts/hmcmkit-pdca-enterprise.md)
+    - [hmcmkit-pdca-guide.md](.hmcmkit/prompts/hmcmkit-pdca-guide.md)
+  - 📂 **system/**
+  - 📂 **tools/**
+    - [ambiguity_checker.py](.hmcmkit/tools/ambiguity_checker.py)
+    - [archive.py](.hmcmkit/tools/archive.py)
+    - [bootup.py](.hmcmkit/tools/bootup.py)
+    - [checklist_generator.py](.hmcmkit/tools/checklist_generator.py)
+    - [graph_index.py](.hmcmkit/tools/graph_index.py)
+    - [intent_detector.py](.hmcmkit/tools/intent_detector.py)
+    - [scaffold.py](.hmcmkit/tools/scaffold.py)
+    - [snapshot.py](.hmcmkit/tools/snapshot.py)
+    - [state_engine.py](.hmcmkit/tools/state_engine.py)
+    - 📂 **__pycache__/**
