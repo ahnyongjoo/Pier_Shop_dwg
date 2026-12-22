@@ -117,6 +117,9 @@ def main(proj, stages, force, rhino, sheet_dir=None):
         except Exception as ex_:
             print("   도면 짝짓기 실패:", ex_)
     roles = json.load(open(rp, encoding="utf-8")) if os.path.exists(rp) else roles
+    # 도면역할.json 의 경로는 만든 곳의 절대 경로다. 프로젝트를 옮기거나 저장소에서 받으면 다른 폴더(또는 없는 경로)를 가리키므로,
+    # 이 프로젝트 복원세트에 같은 이름의 파일이 있으면 그것으로 바꾼다(2026-12-22)
+    roles = {(lambda c_: c_ if os.path.exists(c_) else k_)(os.path.join(D1, "복원세트", os.path.basename(k_.replace("\\", "/")))): v_ for k_, v_ in roles.items()}
     split_set = any(r in ("pier_structure", "pier_table") for r in roles.values())
     pier_dxf = [] if split_set else [f for f, r in roles.items() if r == "pier"]
     bearing = [f for f, r in roles.items() if r == "bearing"]

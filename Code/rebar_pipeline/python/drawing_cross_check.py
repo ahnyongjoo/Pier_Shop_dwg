@@ -73,6 +73,7 @@ def check_project(root, img_dir):
     items = []
     rolesp = os.path.join(root, "01 변환_dxf", "도면역할.json")
     roles = json.load(open(rolesp, encoding="utf-8")) if os.path.exists(rolesp) else {}
+    roles = {(lambda c_: c_ if os.path.exists(c_) else k_)(os.path.join(root, "01 변환_dxf", "복원세트", os.path.basename(k_.replace("\\", "/")))): v_ for k_, v_ in roles.items()}   # 옮긴 프로젝트: 이 프로젝트 복원세트의 같은 이름 파일 우선
     coords_files = [f for f, r in roles.items() if r == "coords" and os.path.exists(f)]
     # 변화치수·좌표 표
     ptab, ctab, src = {}, {}, {}
