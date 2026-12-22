@@ -1,0 +1,77 @@
+# -*- coding: utf-8 -*-
+# Rhino(IronPython, execute_code)에서 실행. 운곡교 코핑 수직 스터럽 C9~C11(형식 IV)을 대호지교 방식으로 만든다.
+# 닫힌 사각 루프 -> 바닥 ⊔(다리 = 박스 높이) + 뚜껑 ㄷ(다리 CLEG, 겹침 CLEG). 뚜껑은 이름 뒤에 -s2.
+# 호출: CLEG, DRY 를 먼저 정의하고 이 코드를 실행. (함수·중첩 def·컴프리헨션 사용 안 함)
+import math
+import Rhino
+import Rhino.Geometry as rg
+d = Rhino.RhinoDoc.ActiveDoc
+tol = d.ModelAbsoluteTolerance
+atol = d.ModelAngleToleranceRadians
+res = []
+curves = {}
+breps = {}
+for o in d.Objects:
+    n = o.Name or ""
+    if n.endswith("-s2"):
+        continue
+    if n.startswith("P1-RC-C9-") or n.startswith("P1-RC-C10-") or n.startswith("P1-RC-C11-"):
+        curves[n] = o
+    elif n.startswith("P1-R-C9-") or n.startswith("P1-R-C10-") or n.startswith("P1-R-C11-"):
+        breps[n] = o
+done = 0
+for name in sorted(curves.keys()):
+    cobj = curves[name]
+    bname = name.replace("P1-RC-", "P1-R-", 1)
+    bobj = breps.get(bname)
+    if bobj is None:
+        res.append("no brep " + name)
+        continue
+    crv = cobj.Geometry
+    if not crv.IsClosed:
+        continue
+    oldlen = crv.GetLength()
+    vol = rg.VolumeMassProperties.Compute(bobj.Geometry).Volume
+    rr = math.sqrt(vol / (math.pi * oldlen))
+    bb = crv.GetBoundingBox(True)
+    x = crv.PointAtStart.X
+    y0 = bb.Min.Y
+    y1 = bb.Max.Y
+    z0 = bb.Min.Z
+    z1 = bb.Max.Z
+    pb = [rg.Point3d(x, y0, z1), rg.Point3d(x, y0, z0), rg.Point3d(x, y1, z0), rg.Point3d(x, y1, z1)]
+    pt = [rg.Point3d(x, y0, z1 - CLEG), rg.Point3d(x, y0, z1), rg.Point3d(x, y1, z1), rg.Point3d(x, y1, z1 - CLEG)]
+    plb = rg.PolylineCurve(pb)
+    plt = rg.PolylineCurve(pt)
+    cb = rg.Curve.CreateFilletCornersCurve(plb, 57.0, tol, atol)
+    ct = rg.Curve.CreateFilletCornersCurve(plt, 57.0, tol, atol)
+    if cb is None or ct is None:
+        res.append("FILLET FAIL " + name)
+        continue
+    ppb = rg.Brep.CreatePipe(cb, rr, False, rg.PipeCapMode.Flat, True, tol, atol)
+    ppt = rg.Brep.CreatePipe(ct, rr, False, rg.PipeCapMode.Flat, True, tol, atol)
+    if not ppb or not ppt:
+        res.append("PIPE FAIL " + name)
+        continue
+    if DRY:
+        res.append(str((name, round(oldlen), round(cb.GetLength()), round(ct.GetLength()), round(plb.GetLength() + plt.GetLength()), cobj.Attributes.GetUserString("design_length"), round(rr, 2), round(y0), round(y1), round(z0), round(z1))))
+        break
+    battr = bobj.Attributes.Duplicate()
+    battr.Name = bname + "-s2"
+    cattr = cobj.Attributes.Duplicate()
+    cattr.Name = name + "-s2"
+    d.Objects.Replace(cobj.Id, cb)
+    d.Objects.Replace(bobj.Id, ppb[0])
+    o2 = d.Objects.FindId(cobj.Id)
+    a = o2.Attributes
+    a.SetUserString("design_length", "%.3f" % plb.GetLength())
+    a.SetUserString("piece", "1/2 bottom U bar_id=" + name)
+    a.SetUserString("lap_J", "c=%d (도면 IV, 대호지교 방식 바닥 U+뚜껑 ㄷ) 2026-10-28" % CLEG)
+    o2.CommitChanges()
+    cattr.SetUserString("design_length", "%.3f" % plt.GetLength())
+    cattr.SetUserString("piece", "2/2 lid U bar_id=" + name)
+    cattr.SetUserString("lap_J", "c=%d (도면 IV, 대호지교 방식 바닥 U+뚜껑 ㄷ) 2026-10-28" % CLEG)
+    d.Objects.AddCurve(ct, cattr)
+    d.Objects.AddBrep(ppt[0], battr)
+    done += 1
+res.append("replaced %d" % done)

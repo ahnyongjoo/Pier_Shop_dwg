@@ -22,6 +22,7 @@ python app_server.py          # http://localhost:8765
 | `Code/rebar_pipeline/web` | 앱 화면(도면 올리기, 모델 보기 3D 뷰어) |
 | `Code/rebar_pipeline/python` | 도면 판독, 철근 생성, 점검, 시공상세도 생성기(`rebar_detail_set.py`) |
 | `Code/rebar_pipeline/rhino` | Rhino 철근 생성·점검 단계 스크립트(모델 생성 때 실행) |
+| `Code/rebar_pipeline/fixes` | 4개교 샘플 철근 수정 스크립트(교량별 20개, 공통 보정 도구). Rhino에서 사람이 실행. 항목별 앱 반영 상태 포함 |
 | `Code/rebar_pipeline/data` | 설정·규칙 데이터, 공용 도곽 샘플(`samples/RampA_C1.dxf`) |
 | `Code/rebar_pipeline/app_data/261118_운곡교` | 예제 프로젝트(도면 DXF, 모델 .3dm) |
 | `Code/rhino_mcp` | Rhino 8 연결(DWG→DXF 변환에 사용) |
