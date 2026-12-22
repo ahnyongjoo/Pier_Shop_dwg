@@ -246,7 +246,7 @@ def _run(standard, root, mode="model"):
     e = env(standard)
 
     # ---- 진행률(%): 로그 줄을 보고 단계 비중으로 계산한다(분석 = 도면 개수, 모델 생성 = 단계별 비중)
-    pg = {"n_files": max(1, len(glob.glob(os.path.join(root, "00 업로드_dxf", "*.dxf")))), "files": 0, "sheets": None, "d5": 0, "n7": 0, "n8": 0}
+    pg = {"n_files": max(1, len(glob.glob(os.path.join(root, "00 업로드_dxf", "*.dxf")))), "files": 0, "sheets": None, "d5": 0, "n6": 0, "n7": 0, "n8": 0}
     RUN["progress"] = 0
     RUN["stage"] = "준비 중"
 
@@ -275,7 +275,12 @@ def _run(standard, root, mode="model"):
             setp(5, "철근 생성(교각 시트별)")
         elif "run_pier_sheet.py ->" in t and "DONE" in t:
             pg["d5"] += 1
-            setp(5 + 60.0 * pg["d5"] / n_sheets(), "철근 생성 %d/%d" % (pg["d5"], n_sheets()))
+            setp(5 + 45.0 * pg["d5"] / n_sheets(), "철근 생성 %d/%d" % (pg["d5"], n_sheets()))
+        elif t.startswith("[6]"):
+            setp(50, "파이프 만들기(Rhino)")
+        elif re.match(r"표\d+ ", t):                                   # [6] 교각별 파이프 결과 줄
+            pg["n6"] += 1
+            setp(50 + 15.0 * pg["n6"] / n_sheets(), "파이프 만들기 %d/%d" % (pg["n6"], n_sheets()))
         elif t.startswith("[7]"):
             setp(65, "점검(굽힘 반지름·표 길이·간섭)")
         elif "length_audit.py ->" in t:
@@ -313,7 +318,7 @@ def _run(standard, root, mode="model"):
             hist_add(RUN["project"], "analyze", time.time() - RUN["start"])
             log.append("분석 완료 — 판별 결과를 확인한 뒤 '모델 생성'을 누르세요")
             return
-        sh([sys.executable, os.path.join(PY, "run_bridge.py"), root, "--stages", "4,5,7,8,10", "--force", "--sheets", sheets_dir_of(root)], "교각 시트 분리·형상·철근 생성·점검·좌표 배치")
+        sh([sys.executable, os.path.join(PY, "run_bridge.py"), root, "--stages", "4,5,6,7,8,10", "--force", "--rhino", "--sheets", sheets_dir_of(root)], "교각 시트 분리·형상·철근 생성·파이프·점검·좌표 배치")   # 6 파이프: 교각마다 전체파이프.3dm(Rhino, 시작 시 Rhino 모두 종료)
         sh([sys.executable, os.path.join(PY, "make_viewer.py"), os.path.join(root, "02 모델"), os.path.join(root, "02 모델", "viewer")], "뷰어 데이터 만들기")
         RUN["state"] = "done" if os.path.exists(os.path.join(root, "02 모델", "viewer", "model.json")) else "error"
         if RUN["state"] == "done":
