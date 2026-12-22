@@ -12,7 +12,7 @@ import ezdxf
 
 HERE = Path(__file__).resolve().parent
 _LIB = None
-DEFAULT_LIB = r"D:\★Pier 자료\pier_v1\Pier_T_rebar\RebarDimDetail_2024.07.29.dxf"
+DEFAULT_LIB = str(HERE.parent / "data" / "RebarDimDetail_2024.07.29.dxf")  # 저장소에 함께 넣은 철근 형상 기호 도면(환경 변수 ICON_LIB 로 바꿀 수 있음)
 
 
 def lib_path():
